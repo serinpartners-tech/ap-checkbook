@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A.P 홀덤 대회 체크북</title>
+<meta name="claude:search" content="홀덤 토너먼트 매니저용 체크북 앱. 대회 기본 정보, 예산, 출발 전 체크, 리엔트리 결정 기준, 블라인드 구조표, 브레이크 체크 카드, 핸드 메모, 최종 결과와 손익을 A4 양식 그대로 입력하고 PDF로 저장한다. 실시간 블라인드 시계와 경고, 핸드폰용 브레이크 빠른 입력, 끝난 대회의 손익·수익률 통계, 사진 앨범, 용어 설명이 있다. 검정과 금색의 포커 팀 체크북 디자인.">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="A.P 체크북">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&family=Nanum+Pen+Script&display=swap">
+<style>
+/*
+VOICE: 대회장에서 매니저가 들고 다니는 종이 체크북 그대로 — 차분하고 정확하게
+IDEA: A4 체크북 종이 묶음. 화면에서 바로 쓰고 그대로 인쇄
+PICTURE: 종이 자체(표지 + 6쪽)가 화면의 주인공
+COLOUR/TYPE: 잉크 블랙 #0d0d10, 골드 #c9a45c, 크림 칸 #f4efe5 / Montserrat + Noto Sans KR
+LAYOUT: 위쪽 도구막대, 아래로 A4 종이가 이어짐. 핸드폰은 폭 맞춤 확대
+*/
+:root{--ink:#0d0d10;--gold:#c9a45c;--cream:#f4efe5;--cream2:#ece5d8;--line:#bdb1a0;--red:#8e1b1b;--txt:#1b1b1d}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2b2b30;font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--txt);-webkit-text-size-adjust:100%}
+.mont{font-family:Montserrat,'Noto Sans KR',sans-serif}
+button,select{font:inherit}
+/* ---------- 도구막대 ---------- */
+.bar{position:sticky;top:0;z-index:40;background:#0b0b0d;color:#eee;border-bottom:2px solid var(--gold)}
+.bar-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px}
+.bar img{height:28px}
+.bar select,.bar button,.menu summary{font-size:15px;min-height:42px;border-radius:9px;border:1px solid #47474d;background:#1c1c21;color:#f3f3f3;padding:0 13px;cursor:pointer}
+.bar select{max-width:min(320px,70vw)}
+.bar button:focus-visible,.bar select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.bar .pri{background:var(--gold);color:#141414;border-color:var(--gold);font-weight:700}
+.st{font-size:13px;color:#b9b9b9;white-space:nowrap}
+.st b{color:var(--gold);font-weight:500}
+.sp{flex:1}
+.menu{position:relative}
+.menu summary{list-style:none;display:flex;align-items:center}
+.menu summary::-webkit-details-marker{display:none}
+.menu>div{position:absolute;right:0;top:48px;background:#1c1c21;border:1px solid #47474d;border-radius:10px;padding:6px;display:grid;gap:4px;min-width:210px;z-index:60}
+.menu>div button{width:100%;text-align:left;border:0;background:transparent}
+.menu>div button:hover{background:#2c2c33}
+.menu>div .danger{color:#ff8f8f}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
+.nav a{flex:none;color:#ddd;text-decoration:none;font-size:13px;border:1px solid #3c3c42;border-radius:20px;padding:6px 12px;white-space:nowrap}
+.nav a:hover{border-color:var(--gold);color:var(--gold)}
+/* ---------- 종이 ---------- */
+.pages{padding:18px 6px 80px;display:flex;flex-direction:column;align-items:safe center;gap:20px;overflow-x:auto}
+.sheet{width:210mm;height:297mm;background:#fff;position:relative;padding:9mm 9.5mm;box-shadow:0 8px 28px rgba(0,0,0,.45);overflow:hidden;font-size:9pt;line-height:1.35;flex:none}
+.ph{display:flex;align-items:center;background:var(--ink);color:#fff;border-radius:3px;height:15mm;padding:0 4mm;border-bottom:.8mm solid var(--gold);gap:3.5mm}
+.ph-logo{height:11.5mm}
+.ph-bar{width:.45mm;height:10mm;background:var(--gold)}
+.ph-t b{display:block;font-size:14pt;font-weight:700;letter-spacing:-.01em}
+.ph-t span{font-family:Montserrat,sans-serif;font-size:6.6pt;letter-spacing:.38em;color:var(--gold)}
+.ph-r{margin-left:auto;text-align:right;font-size:7.8pt;white-space:nowrap}
+.ph-r .mir{display:inline-block;border-bottom:1px solid #9a9a9a;min-width:33mm;max-width:52mm;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;text-align:left;padding:0 1mm;color:#fff}
+.ph-r .mir.d{min-width:12mm}
+.pg{font-family:Montserrat,sans-serif;color:var(--gold);letter-spacing:.22em;font-size:7.6pt;margin-top:1.6mm}
+.note{font-size:7.8pt;color:#333;margin:2.2mm 0 0}
+.sec{background:var(--ink);color:#fff;font-weight:700;font-size:10.5pt;padding:1.3mm 4mm;border-left:1.4mm solid var(--gold);border-radius:2px;margin:3mm 0 1.8mm}
+.sub{font-weight:700;font-size:10pt;border-bottom:.5mm solid var(--gold);padding-bottom:.8mm;margin:3mm 0 1.4mm}
+table.g{width:100%;border-collapse:collapse;table-layout:fixed}
+.g td,.g th{border:1px solid var(--line);height:7.3mm;padding:0 1.6mm;font-size:8.8pt;vertical-align:middle;overflow:hidden;white-space:nowrap}
+.g th{background:var(--cream2);font-weight:700;text-align:center}
+.g td.l{background:var(--cream);font-weight:700}
+.g td.c{text-align:center}
+.g.tight td,.g.tight th{height:6.1mm}
+.fx{display:flex;align-items:center;gap:1.2mm;white-space:nowrap;height:100%}
+.fx>.f:not(.u){flex:1;min-width:0}
+input.f{border:0;background:transparent;font:inherit;color:#111;width:100%;height:6mm;padding:0;outline:none;border-radius:0}
+input.f:focus{background:#fff4d6}
+input.f.r{text-align:right}
+input.f.ctr{text-align:center}
+input.f.is-auto{color:#1b4fae}
+.u{display:inline-block;border-bottom:1px solid #666!important;text-align:center;height:5mm!important;flex:none}
+input.f.w6{width:6mm}input.f.w8{width:8mm}input.f.w10{width:10mm}input.f.w12{width:12mm}input.f.w14{width:14mm}input.f.w16{width:16mm}input.f.w20{width:20mm}input.f.w24{width:24mm}input.f.w30{width:30mm}
+.fx>input.f.w24,.fx>input.f.w30{flex:none}
+@media print{.bcell input:not(:checked)+i{visibility:hidden}}
+.pdfmode .bcell input:not(:checked)+i{visibility:hidden}
+.won{flex:none}
+.cb{display:inline-flex;align-items:center;gap:1mm;margin-right:2mm;cursor:pointer;white-space:nowrap;position:relative}
+.cb input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.cb i{width:3.5mm;height:3.5mm;border:1.1px solid #222;border-radius:.6mm;display:inline-block;position:relative;flex:none;background:#fff}
+.cb input:checked+i{background:#111}
+.cb input:checked+i::after{content:'';position:absolute;left:1mm;top:.25mm;width:.9mm;height:1.9mm;border:solid #fff;border-width:0 .45mm .45mm 0;transform:rotate(45deg)}
+.cb input:focus-visible+i{outline:2px solid var(--gold)}
+.circ{position:relative;cursor:pointer}
+.circ input{position:absolute;opacity:0;width:1px;height:1px}
+.circ b{display:inline-grid;place-items:center;width:5mm;height:5mm;border:1px solid #222;border-radius:50%;font-weight:400;font-size:8pt;margin-right:.5mm;font-family:Montserrat,sans-serif}
+.circ input:checked+b{background:#111;color:#fff}
+.hint{color:#555;font-size:7.8pt;flex:none}
+.small{font-size:7.6pt;color:#444}
+/* 표지 */
+.cover{background:radial-gradient(ellipse 70% 45% at 50% 38%,#2b261d 0%,#141416 58%,#0b0b0e 100%);color:#eee;padding:0;display:flex;flex-direction:column;align-items:center}
+.cover-logo{width:126mm;margin-top:62mm}
+.cover-title{font-family:Montserrat,sans-serif;font-weight:700;font-size:21pt;letter-spacing:.3em;margin-top:21mm;color:#f2ede3;padding-left:.3em}
+.cover-sub{color:var(--gold);font-size:13pt;margin-top:4mm;letter-spacing:.06em}
+.gold-bar{width:26mm;height:.8mm;background:var(--gold);margin-top:9mm}
+.tag{font-family:Montserrat,sans-serif;font-size:8pt;letter-spacing:.42em;color:#9b9b9b;margin-top:10mm}
+.cover-f{width:140mm;margin-top:33mm;display:grid;gap:5mm}
+.cover-f label{display:flex;align-items:flex-end;gap:3mm;border-bottom:.45mm solid var(--gold);padding-bottom:1.2mm;font-size:10pt;color:#e9e9e9}
+.cover-f label span{flex:none}
+.cover-f input.f{color:#fff;font-size:11pt;height:6.5mm}
+.cover-f input.f.is-auto{color:#e8d3a3}
+.cover-foot{position:absolute;bottom:14mm;font-family:Montserrat,sans-serif;font-size:7.6pt;letter-spacing:.38em;color:var(--gold)}
+/* 브레이크 카드 */
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6mm;margin-top:2.6mm}
+.legend div{font-size:7.8pt;padding:1.2mm 2mm;border-radius:1mm;white-space:nowrap}
+.legend b{font-weight:700}
+.z1{background:#f1ece2}.z2{background:#e7d7b5}.z3{background:#d7a774}.z4{background:#8e1b1b;color:#fff}
+.card{border:1px solid #444;border-top:1mm solid var(--gold);border-radius:1.5mm;padding:1.6mm 2mm 2mm;margin-top:3mm}
+.card-h{display:flex;align-items:center;gap:2mm;margin:0 0 1.4mm}
+.card-h .bk{font-weight:800;font-size:12pt;white-space:nowrap}
+.card-h .bk em{font-family:Montserrat,sans-serif;color:var(--red);font-weight:800}
+.card-h .meta{margin-left:auto;display:flex;align-items:center;gap:1mm;font-size:8.6pt;white-space:nowrap}
+.card .g td{height:7.05mm}
+/* 결정·규칙 */
+.box{border:1px solid #d8c69b;border-radius:1.5mm;background:#fbf8f1;padding:2mm 2.4mm}
+.rules{margin:0;padding-left:5mm}
+.rules li{margin:1.1mm 0;font-size:8.8pt}
+.rules li::marker{color:var(--gold)}
+.res{display:inline-block;margin-left:2mm;font-weight:700;color:var(--red)}
+.res.ok{color:#1d6b35}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.lines div{display:flex;align-items:center;gap:1mm;border-bottom:1px solid var(--line);height:6.6mm}
+.blank{border-bottom:1px solid var(--line);height:7mm;display:flex;align-items:center}
+.brk td{background:#fff3a6!important}
+.formula{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:2.4mm}
+.formula .box{font-size:7.8pt;line-height:1.55}
+.big{font-weight:800;font-size:12pt}
+/* ---------- 창(모달) ---------- */
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.dlg.on{display:flex}
+.dlg-in{background:#fff;border-radius:14px;width:min(760px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);font-size:15px}
+.dlg-in h3{margin:0 0 6px;font-size:20px}
+.dlg-in p{margin:6px 0;color:#444;line-height:1.55}
+.dlg-in textarea{width:100%;min-height:190px;font:14px/1.5 'Noto Sans KR',monospace;border:1px solid #ccc;border-radius:8px;padding:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{font-size:15px;min-height:44px;border-radius:9px;border:1px solid #bbb;background:#fff;padding:0 16px;cursor:pointer}
+.btn.pri{background:#111;color:#fff;border-color:#111}
+.btn.gold{background:var(--gold);border-color:var(--gold);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.pv{margin-top:12px;border:1px solid #e3dccf;border-radius:10px;padding:10px 12px;background:#faf7f0;max-height:46vh;overflow:auto}
+.pv table{border-collapse:collapse;width:100%;font-size:14px}
+.pv td{padding:4px 6px;border-bottom:1px solid #eee5d6;vertical-align:top}
+.pv td:first-child{color:#6a5a3a;white-space:nowrap;width:9em}
+.msg{font-size:14px;color:#8e1b1b}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111;color:#fff;border:1px solid var(--gold);padding:12px 18px;border-radius:10px;z-index:120;font-size:15px;max-width:92vw;display:none}
+.toast.on{display:block}
+@media (max-width:600px){.bar img{display:none}.st{order:9;width:100%}}
+/* ---------- 화면 전환 탭 · 시계 ---------- */
+.stick{position:sticky;top:0;z-index:40;background:#0b0b0d;border-bottom:2px solid var(--gold)}
+.bar{position:static;border-bottom:1px solid #222}
+.tabs{display:flex;gap:4px;padding:6px 12px 0;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;font-size:15px;min-height:42px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:#bdbdbd;cursor:pointer;font-weight:500}
+.tabs button.on{color:#fff;border-bottom-color:var(--gold);font-weight:700}
+.view{display:none}.view.on{display:block}
+#vBook.on{display:flex}
+.clock{display:none;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 12px;background:linear-gradient(90deg,#16130d,#0b0b0d);border-top:1px solid #2a2a2e;color:#eee}
+.clock.on{display:flex}
+.ck-lv{font-family:Montserrat,sans-serif;font-weight:800;font-size:22px;color:var(--gold);white-space:nowrap}
+.ck-bl{font-family:Montserrat,sans-serif;font-weight:700;font-size:20px;white-space:nowrap}
+.ck-bl small{font-size:13px;color:#aaa;font-weight:500}
+.ck-t{font-family:Montserrat,sans-serif;font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+.ck-t.brk{color:#ffd66b}
+.ck-sub{font-size:13px;color:#bbb;line-height:1.5}
+.ck-sub b{color:#fff;font-weight:600}
+.ck-btn{margin-left:auto;font-size:14px;min-height:40px;border-radius:9px;border:1px solid #57575e;background:#1c1c21;color:#eee;padding:0 12px;cursor:pointer}
+.alerts{display:none;flex-direction:column;gap:2px;padding:0 12px 8px}
+.alerts.on{display:flex}
+.alerts div{background:#5b1111;border-left:4px solid #ff6b6b;color:#fff;font-size:14px;padding:7px 10px;border-radius:4px}
+.alerts div.warn{background:#4a3a10;border-left-color:#ffcf4a}
+.alerts div.info{background:#173a26;border-left-color:#4fd18b}
+tr.past td{color:#9a9a9a}
+tr.past td input.f{text-decoration:line-through;color:#9a9a9a}
+tr.now td{background:#fff1c9!important;font-weight:700}
+tr.now td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+.cb.auto span{color:#1b4fae}
+@media print{.cb.auto span{color:inherit}}
+/* ---------- 빠른 입력 ---------- */
+.q{max-width:760px;margin:0 auto;padding:14px 12px 100px;color:#f1f1f1}
+.q h2{font-size:20px;margin:6px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q h2 small{font-size:13px;color:#aaa;font-weight:400}
+.qnum{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.qnum button{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #47474d;background:#1c1c21;color:#ddd;font:700 16px Montserrat,sans-serif;cursor:pointer}
+.qnum button.done{border-color:var(--gold);color:var(--gold)}
+.qnum button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.qc{background:#18181c;border:1px solid #2e2e34;border-radius:14px;padding:14px;margin-top:12px}
+.qc h3{margin:0 0 10px;font-size:15px;color:var(--gold);font-weight:700}
+.qg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.qf{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#aaa;min-width:0}
+.qf input,.qf textarea{font:500 18px 'Noto Sans KR',sans-serif;background:#0f0f12;color:#fff;border:1px solid #3a3a40;border-radius:10px;padding:10px 12px;min-height:50px;width:100%}
+.qf textarea{min-height:76px;resize:vertical}
+.qf input:focus,.qf textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.qf input.is-auto{color:#8fb8ff}
+.qrow{display:flex;gap:8px;align-items:flex-start}
+.qrow>.qf{flex:1}
+.mic{flex:none;width:50px;height:50px;margin-top:21px;border-radius:12px;border:1px solid #47474d;background:#1c1c21;color:#ddd;cursor:pointer;display:grid;place-items:center}
+.mic.on{background:#a51e1e;border-color:#ff6b6b;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,107,107,.25)}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.big{font-weight:800}
+.qout{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.qout div{background:#0f0f12;border-radius:12px;padding:10px 12px;border:1px solid #2e2e34}
+.qout span{display:block;font-size:12px;color:#999}
+.qout b{font:800 24px Montserrat,'Noto Sans KR',sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.zone{display:inline-block;padding:2px 10px;border-radius:20px;font-size:14px;font-weight:700;margin-left:6px;vertical-align:middle}
+.picks{display:flex;gap:8px;flex-wrap:wrap}
+.pk{position:relative}
+.pk input{position:absolute;opacity:0;width:1px;height:1px}
+.pk span{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:46px;padding:0 14px;border-radius:24px;border:1px solid #47474d;background:#1c1c21;color:#ddd;font-size:15px;cursor:pointer;user-select:none}
+.pk input:checked+span{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+.pk input:focus-visible+span{outline:2px solid #fff}
+.pk.n span{width:48px;padding:0;font:700 17px Montserrat,sans-serif}
+.pk.bad input:checked+span{background:#a51e1e;border-color:#ff6b6b;color:#fff}
+.qbtn{font-size:16px;min-height:50px;border-radius:12px;border:0;background:var(--gold);color:#111;font-weight:700;padding:0 18px;cursor:pointer}
+.qbtn.ghost{background:#1c1c21;color:#eee;border:1px solid #47474d;font-weight:500}
+.qnote{font-size:13px;color:#999;margin:6px 0 0}
+/* ---------- 기록 · 통계 ---------- */
+.rec{max-width:1100px;margin:0 auto;padding:16px 14px 100px;color:#eee}
+.rec h2{font-size:24px;margin:4px 0 4px}
+.rec .lead{color:#aaa;margin:0 0 14px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{background:#18181c;border:1px solid #2e2e34;border-radius:14px;padding:14px}
+.tile span{font-size:13px;color:#aaa}
+.tile b{display:block;font:800 clamp(19px,2.3vw,26px) Montserrat,'Noto Sans KR',sans-serif;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile small{font-size:12px;color:#888}
+.pos{color:#7fd6a0}.neg{color:#ff8f8f}
+.panel{background:#18181c;border:1px solid #2e2e34;border-radius:14px;padding:14px;margin-top:12px}
+.panel h3{margin:0 0 8px;font-size:16px}
+.fig{position:relative;height:280px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#0b0b0d;border:1px solid var(--gold);color:#fff;font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:2}
+.two2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;color:#aaa;font-weight:500;border-bottom:1px solid #333;padding:7px 6px;white-space:nowrap}
+.tbl td{border-bottom:1px solid #26262b;padding:8px 6px}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.go{cursor:pointer}.tbl tr.go:hover td{background:#202026}
+.scroll{overflow-x:auto}
+.bars div{display:grid;grid-template-columns:3.5em 1fr 7em;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+.bars i{display:block;height:14px;border-radius:0 4px 4px 0;min-width:2px}
+.bars em{font-style:normal;text-align:right;color:#ccc;font-variant-numeric:tabular-nums}
+.empty{color:#999;text-align:center;padding:26px 10px;font-size:15px}
+/* ---------- 앨범 ---------- */
+.alb{max-width:1100px;margin:0 auto;padding:16px 14px 100px;color:#eee}
+.alb-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alb-top h2{margin:0 auto 0 0;font-size:24px}
+.alb-sec{margin-top:22px}
+.alb-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;border-bottom:1px solid #3a3226;padding-bottom:8px}
+.alb-h b{font-size:19px}
+.alb-h span{color:#b9a27a;font-size:14px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,220px),1fr));gap:18px;margin-top:14px}
+.pol{background:#fbf8f1;color:#222;padding:10px 10px 8px;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.45);transform:rotate(var(--r,0deg));transition:transform .2s}
+.pol:hover{transform:rotate(0) scale(1.02)}
+@media (prefers-reduced-motion:reduce){.pol{transition:none}}
+.pol .ph{aspect-ratio:1/1;background:#ddd center/cover no-repeat;cursor:zoom-in;display:block;width:100%;border:0;padding:0}
+.pol input{font:26px/1.1 'Nanum Pen Script',cursive;border:0;background:transparent;width:100%;margin-top:6px;color:#222;outline:none;padding:2px 0}
+.pol input::placeholder{color:#aaa}
+.pol .meta{display:flex;justify-content:space-between;font-size:12px;color:#777;gap:6px}
+.pol .del{border:0;background:transparent;color:#a33;cursor:pointer;font-size:12px;padding:4px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:110;display:none;flex-direction:column}
+.lb.on{display:flex}
+.lb-strip{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb-strip figure{flex:0 0 100%;min-width:0;scroll-snap-align:center;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+.lb-strip img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:4px}
+.lb-strip figcaption{font:30px 'Nanum Pen Script',cursive;color:#f3e6c8;margin-top:10px;text-align:center}
+.lb-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#ddd}
+.lb-bar button{font-size:16px;min-height:46px;min-width:46px;border-radius:10px;border:1px solid #555;background:#1c1c21;color:#fff;cursor:pointer;padding:0 14px}
+/* 용어 설명 */
+.tq{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:3px;border-radius:50%;border:1px solid #b9a27a;background:transparent;color:#8a6d2f;font:700 10px/1 Montserrat,sans-serif;cursor:help;vertical-align:middle;padding:0;position:relative}
+.tq::after{content:'';position:absolute;inset:-12px}
+.q .tq,.rec .tq,.clock .tq{border-color:#8a7a5a;color:#d4b06a}
+body.no-tips .tq{display:none}
+.tpop{position:fixed;z-index:130;display:none;background:#111;color:#eee;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tpop.on{display:block}
+.tpop b{display:block;color:var(--gold);margin-bottom:2px}
+.dict{margin:10px 0 0;max-height:60vh;overflow:auto;display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;font-size:15px}
+.dict dt{font-weight:700;color:#6a4f1a;white-space:nowrap}
+.dict dd{margin:0;color:#333;line-height:1.55}
+@media (max-width:600px){.dict{grid-template-columns:1fr}.dict dd{margin-bottom:6px}}
+.pdfmode .tq,.pdfmode .scr{display:none!important}
+/* 앨범 인쇄용 종이 */
+.albprint{display:none}
+.sheet.alb-sheet .agrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:5mm}
+.sheet.alb-sheet .apol{background:#fbf8f1;border:1px solid #e5dccb;padding:3mm 3mm 2mm;box-shadow:0 1mm 2mm rgba(0,0,0,.12)}
+.sheet.alb-sheet .apol img{width:100%;height:62mm;object-fit:cover;display:block}
+.sheet.alb-sheet .apol p{font:17pt/1.1 'Nanum Pen Script',cursive;margin:2mm 0 0;min-height:7mm}
+.sheet.alb-sheet .apol small{font-size:7pt;color:#777}
+.alb-info{display:flex;gap:6mm;font-size:9pt;margin-top:3mm;color:#333;flex-wrap:wrap}
+.alb-info b{color:#111}
+/* ---------- 인쇄 ---------- */
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .bar,.stick,.dlg,.toast,.lb,#vQuick,#vRec,#vAlb{display:none!important}
+  #vBook{display:block!important}
+  body.print-album #vBook{display:none!important}
+  body.print-album .albprint{display:block!important}
+  .tq,.tpop,.scr{display:none!important}
+  tr.now td{background:transparent!important;font-weight:inherit}
+  tr.now td:first-child{box-shadow:none}
+  tr.brk td{background:#fff3a6!important}
+  .pages{padding:0;gap:0;display:block;zoom:1!important;overflow:visible}
+  .sheet{box-shadow:none;margin:0;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  input.f.is-auto{color:#111}
+  .cover-f input.f.is-auto{color:#fff}
+  input.f:focus{background:transparent}
+  ::placeholder{color:transparent}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.pdfmode input.f.is-auto{color:#111}
+.pdfmode .cover-f input.f.is-auto{color:#fff}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <img src="logo.png" alt="A.P">
+    <select id="sel" aria-label="대회 선택"></select>
+    <button id="bNew" title="빈 체크북을 새로 만듭니다">+ 새 대회</button>
+    <button id="bImp" class="pri">대회 자료 넣기</button>
+    <button id="bPrint">인쇄 · PDF</button>
+    <button id="bInstall" class="pri" hidden>앱 설치</button>
+    <details class="menu" id="menu">
+      <summary>더보기</summary>
+      <div>
+        <button id="bDict">용어 사전</button>
+        <button id="bTips">용어 설명 끄기 (고수 모드)</button>
+        <button id="bDone">이 대회 끝남으로 표시 / 해제</button>
+        <button id="bFit">화면 맞춤 / 원래 크기</button>
+        <button id="bExp">파일로 내보내기 (.json)</button>
+        <button id="bOpen">파일 불러오기 (.json)</button>
+        <button id="bDel" class="danger">이 대회 삭제</button>
+      </div>
+    </details>
+    <span class="sp"></span>
+    <span class="st" id="st">저장 준비 중…</span>
+  </div>
+</div>
+<div class="stick">
+  <div class="tabs" role="tablist">
+    <button data-view="vBook" class="on">체크북</button>
+    <button data-view="vQuick">빠른 입력</button>
+    <button data-view="vRec">기록 · 통계</button>
+    <button data-view="vAlb">추억 앨범</button>
+  </div>
+  <div class="clock" id="clock" aria-live="polite">
+    <span class="ck-lv" id="ckLvT"></span>
+    <span class="ck-bl" id="ckBl"></span>
+    <span class="ck-t" id="ckT"></span>
+    <span class="ck-sub" id="ckSub"></span>
+    <button class="ck-btn" id="ckOpen">시계 맞추기</button>
+  </div>
+  <div class="alerts" id="alerts"></div>
+  <nav class="nav" id="nav"></nav>
+</div>
+<main class="pages view on" id="vBook"><div id="pages" style="display:contents"></div></main>
+<section class="view" id="vQuick"></section>
+<section class="view" id="vRec"></section>
+<section class="view" id="vAlb"></section>
+<div class="albprint" id="albPrint"></div>
+
+<div class="dlg" id="dClk" role="dialog" aria-modal="true" aria-labelledby="ckTitle">
+  <div class="dlg-in" style="width:min(500px,100%)">
+    <h3 id="ckTitle">대회장 시계에 맞추기</h3>
+    <p>대회장 화면에 보이는 그대로 넣으세요. 시계는 그때부터 구조표대로 자동으로 흘러갑니다.</p>
+    <div class="row">
+      <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="ckK" value="lv" checked style="width:20px;height:20px"> 레벨 진행 중</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="ckK" value="brk" style="width:20px;height:20px"> 브레이크 중</label>
+    </div>
+    <div class="row" style="font-size:16px">
+      Lv. <input id="ckLv" type="number" inputmode="numeric" min="1" style="width:80px;font-size:18px;min-height:44px;padding:0 8px">
+      <span id="ckLvNote" class="small"></span>
+    </div>
+    <div class="row" style="font-size:16px">남은 시간
+      <input id="ckM" type="number" inputmode="numeric" min="0" style="width:80px;font-size:18px;min-height:44px;padding:0 8px"> 분
+      <input id="ckS" type="number" inputmode="numeric" min="0" max="59" style="width:70px;font-size:18px;min-height:44px;padding:0 8px"> 초
+    </div>
+    <div class="row">
+      <button class="btn pri" id="ckGo">이대로 맞추기</button>
+      <button class="btn" id="ckPause">일시정지</button>
+      <button class="btn" id="ckAuto">일정표대로 (자동)</button>
+    </div>
+    <p class="small" style="margin-top:10px">대회장이 시계를 멈추면 <b>일시정지</b>, 다시 돌면 한 번 더 눌러 재개하세요. 팀원 화면에도 같이 맞춰집니다.</p>
+    <div class="row"><span style="flex:1"></span><button class="btn" data-close>닫기</button></div>
+  </div>
+</div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <div class="lb-bar"><span id="lbN"></span><button id="lbX">닫기</button></div>
+  <div class="lb-strip" id="lbS"></div>
+  <div class="lb-bar"><button id="lbP">◀ 이전</button><button id="lbNx">다음 ▶</button></div>
+</div>
+<input type="file" id="phFile" accept="image/*" multiple hidden>
+<div class="dlg" id="dDict" role="dialog" aria-modal="true" aria-labelledby="dictT">
+  <div class="dlg-in">
+    <h3 id="dictT">용어 사전</h3>
+    <p>체크북에 나오는 말들을 짧게 정리했어요. 화면의 <b>?</b> 표시를 눌러도 같은 설명이 나와요.</p>
+    <dl class="dict" id="dictList"></dl>
+    <div class="row"><span style="flex:1"></span><button class="btn" data-close>닫기</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dImp" role="dialog" aria-modal="true" aria-labelledby="impT">
+  <div class="dlg-in">
+    <h3 id="impT">대회 자료 넣기</h3>
+    <p>대회 안내문·블라인드 구조표를 <b>그대로 붙여넣거나</b> 파일(.txt .csv .json)을 고르세요. 엑셀 표는 칸을 복사해서 붙여넣으면 됩니다.<span id="aiHint"> 사진(구조표 캡처)은 <b>Claude가 읽어서</b> 채워 줍니다.</span></p>
+    <textarea id="impTxt" placeholder="예)
+대회명: A.P 윈터 메인이벤트
+장소: 서울 OO홀덤 / 날짜: 2026-12-20  시작 14:00
+바이인 33만원, 시작 스택 30,000, 리엔트리 2회 가능
+레벨 20분, 4레벨마다 브레이크 10분, 레이트 등록 Lv.8 마감
+1  100  200  200
+2  200  300  300
+..."></textarea>
+    <div class="row">
+      <button class="btn" id="impFileB">파일 / 사진 고르기</button>
+      <input type="file" id="impFile" accept=".txt,.csv,.tsv,.json,image/*" hidden>
+      <span id="impFileN" class="small"></span>
+    </div>
+    <div class="row">
+      <button class="btn pri" id="impGo">자동 인식</button>
+      <button class="btn" id="impAI" hidden>Claude에게 맡기기 (더 정확)</button>
+      <span id="impMsg" class="msg"></span>
+    </div>
+    <div class="pv" id="impPv" hidden></div>
+    <div class="row" id="impApplyRow" hidden>
+      <label style="display:flex;gap:6px;align-items:center;font-size:15px"><input type="checkbox" id="impNew" style="width:20px;height:20px"> 새 대회로 만들기</label>
+      <span class="sp" style="flex:1"></span>
+      <button class="btn gold" id="impApply">이 내용으로 채우기</button>
+    </div>
+    <div class="row"><span style="flex:1"></span><button class="btn" data-close>닫기</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dAsk" role="dialog" aria-modal="true">
+  <div class="dlg-in" style="width:min(440px,100%)">
+    <h3 id="askT"></h3>
+    <p id="askP"></p>
+    <div class="row"><span style="flex:1"></span><button class="btn" id="askNo">취소</button><button class="btn pri" id="askYes">확인</button></div>
+  </div>
+</div>
+<input type="file" id="openFile" accept=".json,application/json" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ================= 기본 도구 ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IN_ART=!!(window.claude&&typeof window.claude.use==='function');
+const UNIT={'억':1e8,'천만':1e7,'백만':1e6,'만':1e4,'천':1e3,'k':1e3,'m':1e6};
+function moneyFrom(text){
+  const t=String(text??'').replace(/(\d),(?=\d{3})/g,'$1');
+  const re=/(\d+(?:\.\d+)?)\s*(억|천만|백만|만|천|k(?![a-z])|m(?![a-z]))?/gi;
+  let total=0,started=false,last=0,m;
+  while((m=re.exec(t))){
+    if(started&&t.slice(last,m.index).trim()!=='')break;
+    total+=parseFloat(m[1])*(UNIT[(m[2]||'').toLowerCase()]||1);
+    started=true;last=re.lastIndex;
+    if(!m[2])break;
+  }
+  return started?Math.round(total*100)/100:NaN;
+}
+const num=v=>{if(v==null||v===''||v===true||v===false)return NaN;return moneyFrom(String(v).replace(/[₩\s]/g,''))};
+const fmt=n=>Number.isFinite(n)?(Math.round(n*10)/10).toLocaleString('ko-KR'):'';
+const fmtS=n=>Number.isFinite(n)?(n>0?'+':'')+fmt(n):'';
+const pad=n=>String(n).padStart(2,'0');
+function tmin(s){const m=String(s??'').match(/(오전|오후|am|pm)?\s*(\d{1,2})\s*[:：시]\s*(\d{1,2})?\s*(분)?\s*(am|pm)?/i);if(!m)return NaN;let h=+m[2];const ap=(m[1]||m[5]||'').toLowerCase();if((ap==='오후'||ap==='pm')&&h<12)h+=12;if((ap==='오전'||ap==='am')&&h===12)h=0;if(h>24)return NaN;return h*60+(+(m[3]||0))}
+const tstr=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+function dateFrom(s){
+  s=String(s??'');let m;const now=new Date();
+  if((m=s.match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/)))return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  if((m=s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일?/))||(m=s.match(/(?:^|\s)(\d{1,2})[./](\d{1,2})(?!\d)/)))return `${now.getFullYear()}-${pad(+m[1])}-${pad(+m[2])}`;
+  return '';
+}
+function md(s){const m=String(s??'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);return m?`${pad(+m[2])} / ${pad(+m[3])}`:String(s??'')}
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+let toastT;function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms)}
+function ask(title,text,yes='확인'){return new Promise(res=>{$('#askT').textContent=title;$('#askP').textContent=text;$('#askYes').textContent=yes;const d=$('#dAsk');d.classList.add('on');const done=v=>{d.classList.remove('on');$('#askYes').onclick=$('#askNo').onclick=null;res(v)};$('#askYes').onclick=()=>done(true);$('#askNo').onclick=()=>done(false)})}
+
+/* ================= 저장 상태 ================= */
+const LS='apcb.v1';
+let store={current:null,items:{}};
+let S=null;
+const blank=()=>({f:{},auto:{},man:{},updated:0,pending:false,synced:false,dirty:[]});
+const newId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function lsLoad(){try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&s.items)store=s}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
+function useItem(id){store.current=id;S=store.items[id];lsSave()}
+function ensureItem(){if(!store.current||!store.items[store.current]){const ids=Object.keys(store.items).sort((a,b)=>(store.items[b].updated||0)-(store.items[a].updated||0));if(ids.length)useItem(ids[0]);else{const id=newId();store.items[id]=blank();useItem(id)}}else S=store.items[store.current]}
+function hasData(it){return Object.keys(it.man||{}).some(k=>it.man[k])}
+
+/* ================= 입력칸 만들기 ================= */
+const I=(k,cls='',ph='',x='')=>`<input class="f ${cls}" data-k="${k}"${ph?` placeholder="${esc(ph)}"`:''} ${x} autocomplete="off" spellcheck="false">`;
+const NI=(k,cls='',ph='')=>I(k,'num '+cls,ph,'inputmode="decimal"');
+const CB=(k,t)=>`<label class="cb"><input type="checkbox" data-k="${k}"><i></i><span>${t}</span></label>`;
+const OPT=(k,v,t=v)=>`<label class="cb"><input type="checkbox" data-k="${k}" data-v="${esc(v)}"><i></i><span>${t}</span></label>`;
+const CIRC=k=>'<span class="fx">'+[1,2,3,4,5].map(n=>`<label class="circ"><input type="checkbox" data-k="${k}" data-v="${n}" aria-label="${n}점"><b>${n}</b></label>`).join('')+'</span>';
+const SH=k=>`<span data-show="${k}"></span>`;
+const L=(t)=>`<td class="l">${t}</td>`;
+const levelCount=()=>Math.max(30,Math.ceil((+S.f['meta.levels']||30)/30)*30);
+const entryRows=()=>{const r=num(S.f['info.reMax']);return Math.min(8,Math.max(4,Number.isFinite(r)?r+1:4))};
+
+function head(title,sub,n,total){return `<header class="ph"><img class="ph-logo" src="logo.png" alt=""><div class="ph-bar"></div><div class="ph-t"><b>${title}</b><span>${sub}</span></div><div class="ph-r"><div>대회명 <span class="mir" data-show="hdr.name"></span> &nbsp;날짜 <span class="mir d" data-show="hdr.date"></span></div><div class="pg">PAGE ${n} / ${total}</div></div></header>`}
+
+function pCover(){return `<section class="sheet cover" id="pg-cover">
+<img class="cover-logo" src="logo.png" alt="A.P POKER TEAM">
+<div class="cover-title">TOURNAMENT CHECKBOOK</div>
+<div class="cover-sub">홀덤 대회 매니저 체크북</div>
+<div class="gold-bar"></div>
+<div class="tag">PLAY HIGHER, AIM FURTHER</div>
+<div class="cover-f">
+<label><span>대회명</span>${I('info.name')}</label>
+<label><span>날짜 · 장소</span>${I('cover.dv')}</label>
+<label><span>선수 / 매니저</span>${I('cover.people')}</label>
+</div>
+<div class="cover-foot">A.P POKER TEAM · DATA · STRATEGY · TEAM</div></section>`}
+
+function pInfo(n,t){
+  const pre=['잠 6시간 이상','출발 전 식사','물 / 간식 (견과류·바나나)','신분증 · 결제수단','휴대폰 충전기 · 보조배터리','겉옷 (대회장 추움)','이어폰 · 선글라스·모자','이 체크북 · 볼펜 2개'];
+  const qs=[['예산 ②의 <b>최대 바이인 횟수</b>가 남아 있나?','q1'],['레이트 등록 마감까지 <b>2레벨 이상</b> 남았나? (시작 스택이 25BB 이상인가?)','q2'],['컨디션·집중도 점수가 <b>둘 다 3점 이상</b>인가?',''],['방금 탈락에 <b>화가 나 있지 않은가?</b> (5분 쉬고 말해 보기)',''],['상금 구조가 여전히 해볼 만한가? (참가자가 너무 많지 않은가)','q5']];
+  return `<section class="sheet" id="pg-info">${head('홀덤 대회 매니저 체크북','TOURNAMENT INFO',n,t)}
+<p class="note">대회 하나에 이 묶음(6쪽) 한 세트를 씁니다. 매니저가 들고 다니며 <b>브레이크(쉬는 시간)마다 3쪽~4쪽 카드 한 칸</b>을 채웁니다.</p>
+<div class="sec">① 대회 기본 정보 (등록할 때 채우기)</div>
+<table class="g"><colgroup><col style="width:22%"><col style="width:32%"><col style="width:22%"><col></colgroup>
+<tr>${L('대회명')}<td colspan="3">${I('info.name')}</td></tr>
+<tr>${L('장소 / 날짜')}<td><span class="fx">${I('info.venue','','장소')}<span>/</span>${I('info.date','w24 ctr','YYYY-MM-DD','style="flex:none"')}</span></td>${L('시작 시각')}<td>${I('info.start','','14:00')}</td></tr>
+<tr>${L('바이인 (참가비)')}<td><span class="fx"><span class="won">원</span>${NI('info.buyin','r')}</span></td>${L('시작 스택 (칩)')}<td>${NI('info.stack')}</td></tr>
+<tr>${L('리엔트리')}<td><span class="fx">${OPT('info.reentry','가능')}${OPT('info.reentry','불가')}<span>최대</span>${I('info.reMax','u w10')}<span>회</span></span></td>${L('레이트 등록 마감')}<td><span class="fx">Lv.${I('info.lateLv','u w10')}<span>/</span>${I('info.lateTime','u w16','',)}</span></td></tr>
+<tr>${L('레벨 시간')}<td><span class="fx">${I('info.levelMin','u w12')}<span>분</span></span></td>${L('브레이크')}<td><span class="fx">${I('info.breakEvery','u w10')}<span>레벨마다</span>${I('info.breakMin','u w10')}<span>분</span></span></td></tr>
+<tr>${L('총 엔트리 (최종)')}<td><span class="fx">${NI('info.entries','r')}<span class="won">명</span></span></td>${L('총 상금 / 보장')}<td>${I('info.prize')}</td></tr>
+<tr>${L('머니권(ITM)')}<td><span class="fx">${I('info.itm','u w14')}<span>등까지</span></span></td>${L('1등 상금')}<td>${I('info.first')}</td></tr>
+<tr>${L('테이블 / 좌석')}<td><span class="fx">T${I('info.table','u w14')}<span>/ S</span>${I('info.seat','u w14')}</span></td>${L('테이블 이동 기록')}<td>${I('info.moves')}</td></tr>
+</table>
+<div class="two">
+<div><div class="sec">② 오늘 예산 (대회 전 미리 정하기)</div>
+<table class="g"><colgroup><col style="width:45%"><col></colgroup>
+<tr>${L('오늘 쓸 최대 금액')}<td><span class="fx">${NI('budget.max','r')}<span class="won">원</span></span></td></tr>
+<tr>${L('최대 바이인 횟수')}<td><span class="fx">${I('budget.buyins','r')}<span class="won">회 (첫 진입 포함)</span></span></td></tr>
+<tr>${L('경비 예산 (식비·교통·숙박)')}<td><span class="fx">${NI('budget.exp','r')}<span class="won">원</span></span></td></tr>
+<tr><td class="l" style="color:var(--red)">여기서 멈춘다 (손절선)</td><td><span class="fx">${NI('budget.stop','r')}<span class="won">원</span></span></td></tr>
+</table><p class="note" style="margin-top:1mm">※ 대회 중에는 이 숫자를 <b>절대 올리지 않습니다</b>. 매니저가 지켜 줍니다.</p></div>
+<div><div class="sec">③ 출발 전 체크 (매니저)</div>
+<table class="g"><colgroup><col style="width:50%"><col></colgroup>
+${[0,2,4,6].map(i=>`<tr><td>${CB('pre.c'+i,pre[i])}</td><td>${CB('pre.c'+(i+1),pre[i+1])}</td></tr>`).join('')}
+<tr><td colspan="2"><span class="fx"><span>오늘 목표 (한 줄):</span>${I('pre.goal')}</span></td></tr>
+</table></div></div>
+<div class="sec">④ 리엔트리 결정 기준 (탈락 직후, 매니저가 하나씩 물어보기)</div>
+<div class="box"><table class="g"><colgroup><col style="width:6%"><col><col style="width:20%"></colgroup>
+<tr><th>#</th><th>질문</th><th>답</th></tr>
+${qs.map((q,i)=>`<tr><td class="c">${i+1}</td><td>${q[0]}${q[1]?` <span class="small">${SH('hint.'+q[1])}</span>`:''}</td><td class="c">${OPT('dec.q'+(i+1),'예')}${OPT('dec.q'+(i+1),'아니오')}</td></tr>`).join('')}
+</table>
+<div style="margin-top:1.6mm;font-size:8.8pt"><b>결정:</b> 5개 모두 '예' → 리엔트리 &nbsp;|&nbsp; '아니오'가 하나라도 있으면 → <b>오늘은 여기까지.</b> 매니저는 이 기준을 그대로 읽어 주기만 합니다.${SH('dec.result')}</div><div class="small scr" style="margin-top:1mm;color:#1b4fae">1~3번은 적어 둔 예산·시계·브레이크 카드를 보고 자동으로 체크돼요(파란 글씨). 4~5번은 직접 물어보세요.</div></div>
+<div class="sec">⑤ 매니저 행동 규칙</div>
+<div class="box"><ul class="rules">
+<li>브레이크가 시작되면 <b>먼저 물과 간식</b>을 건네고, 숫자(칩·인원)는 그다음에 물어봅니다.</li>
+<li>핸드 얘기는 <b>결과가 아니라 판단</b>만 묻습니다. "왜 콜했어?" 대신 "그때 몇 BB였어?"</li>
+<li>틸트 신호(3쪽 카드 체크) <b>2개 이상</b>이면: 화장실·산책 3분, 다음 레벨 첫 3핸드는 무조건 폴드 권유.</li>
+<li>손절선(②)에 도달하면 감정과 상관없이 <b>귀가를 권합니다.</b> 이 약속은 대회 전에 서로 동의한 것입니다.</li>
+</ul></div></section>`}
+
+function pBlinds(n,t,from,to,first){
+  let rows='';
+  for(let i=from;i<=to;i++){const p='lv'+i+'.';rows+=`<tr data-lv="${i}"><td class="c">${i}</td><td>${I(p+'start','ctr')}</td><td>${NI(p+'sb','ctr')}</td><td>${NI(p+'bb','ctr')}</td><td>${NI(p+'ante','ctr')}</td><td>${I(p+'min','ctr')}</td><td class="c bcell">${CB(p+'brk','')}</td><td>${I(p+'memo')}</td></tr>`}
+  return `<section class="sheet" id="${first?'pg-blind':'pg-blind'+from}">${head('블라인드 · 레벨 시간표'+(first?'':' (계속)'),'BLIND STRUCTURE',n,t)}
+<p class="note">대회장에 붙어 있는 구조표를 옮겨 적거나 사진을 찍어 두세요. 브레이크가 있는 줄은 <b>노란색 표시(형광펜)</b>로 칠하고 '브레이크' 칸에 ✓. 진행되면 지난 레벨은 줄을 그어 지웁니다.</p>
+<table class="g" style="margin-top:2mm"><colgroup><col style="width:7%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:10%"><col style="width:11%"><col></colgroup>
+<tr><th>레벨</th><th>시작 시각</th><th>SB</th><th>BB</th><th>앤티</th><th>시간(분)</th><th>브레이크</th><th>메모 (레이트 마감 등)</th></tr>${rows}</table>
+${first?`<div class="formula"><div class="box"><b>BB 수 계산</b>: 내 칩 ÷ 지금 BB &nbsp; 예) 30,000 ÷ 1,000 = 30BB<br><b>평균 스택</b>: (총 엔트리 × 시작 스택) ÷ 남은 인원<br>${SH('ex.avg')}</div><div class="box"><b>M값(참고)</b>: 내 칩 ÷ (SB + BB + 앤티 합계)<br>M 20 이상 여유 · 10~20 주의 · 10 미만 위험 · 5 미만 올인 아니면 폴드</div></div>`:''}</section>`}
+
+function card(i){const p='b'+i+'.';return `<div class="card"><div class="card-h"><span class="bk"><em>BREAK</em> #${i} 브레이크</span><span class="meta">시각 ${I(p+'time','u w14')} &nbsp;레벨 Lv.${I(p+'lv','u w8')} &nbsp;다음 블라인드 ${I(p+'nsb','u w14')}/${I(p+'nbb','u w14')} (앤티 ${I(p+'nante','u w12')})</span></div>
+<table class="g"><colgroup><col style="width:12%"><col style="width:22%"><col style="width:11%"><col></colgroup>
+<tr>${L('내 칩')}<td>${NI(p+'chip')}</td>${L('BB 수')}<td><span class="fx">${I(p+'bb','u w12')}<span>BB &nbsp;구간:</span>${OPT(p+'zone','여유')}${OPT(p+'zone','보통')}${OPT(p+'zone','주의')}${OPT(p+'zone','위험')}</span></td></tr>
+<tr>${L('평균 스택')}<td>${NI(p+'avg')}</td>${L('평균 대비')}<td><span class="fx">${OPT(p+'cmp','위')}${OPT(p+'cmp','비슷')}${OPT(p+'cmp','아래')}<span>(평균의</span>${I(p+'pct','u w12')}<span>%)</span></span></td></tr>
+<tr>${L('남은 인원')}<td><span class="fx">${I(p+'left','u w14')}<span>/</span>${I(p+'total','u w14')}<span>명</span></span></td>${L('머니권까지')}<td><span class="fx">${I(p+'toMoney','u w12')}<span>명 남음 &nbsp;</span>${CB(p+'itm','ITM 진입!')}</span></td></tr>
+<tr>${L('컨디션')}<td>${CIRC(p+'cond')}</td>${L('집중도')}<td><span class="fx">${CIRC(p+'focus')}<span class="small">(1 나쁨 ~ 5 최고)</span></span></td></tr>
+<tr>${L('몸 챙기기')}<td colspan="3">${CB(p+'y0','물')}${CB(p+'y1','간식/식사')}${CB(p+'y2','화장실')}${CB(p+'y3','스트레칭·걷기')}${CB(p+'y4','휴대폰 내려놓기')}</td></tr>
+<tr>${L('틸트 신호')}<td colspan="3"><span class="fx">${CB(p+'t0','큰 팟 연속 패배')}${CB(p+'t1','말투 짜증·한숨')}${CB(p+'t2','액션이 빨라짐')}${CB(p+'t3','핸드 얘기 반복')}${CB(p+'t4','복수심')}<span>→</span>${I(p+'tiltN','u w8')}<span>개</span></span></td></tr>
+<tr>${L('기억할 핸드')}<td colspan="3">${I(p+'hand')}</td></tr>
+<tr>${L('테이블 상황')}<td colspan="3"><span class="fx"><span class="hint">강한/공격적인 사람 위치, 약한 사람, 내 이미지</span>${I(p+'table')}</span></td></tr>
+<tr>${L('다음 레벨 계획')}<td colspan="3"><span class="fx">${OPT(p+'plan','그대로')}${OPT(p+'plan','더 타이트')}${OPT(p+'plan','더 공격')}${OPT(p+'plan','푸시/폴드 모드')}<span>한마디:</span>${I(p+'word')}</span></td></tr>
+</table></div>`}
+const legend=`<div class="legend"><div class="z1"><b>여유 40BB+</b> 다양한 플레이 가능</div><div class="z2"><b>보통 20~40BB</b> 오픈·3벳 위주</div><div class="z3"><b>주의 10~20BB</b> 올인 시점 준비</div><div class="z4"><b>위험 10BB↓</b> 올인 아니면 폴드</div></div>`;
+function pBreaks(n,t,a){return `<section class="sheet" id="pg-break${a}">${head('브레이크 체크 카드','BREAK CHECK',n,t)}${legend}${card(a)}${card(a+1)}${card(a+2)}</section>`}
+
+function pNotes(n,t){
+  let h='';for(let r=0;r<12;r++){const p='h'+r+'.';h+=`<tr><td>${I(p+'lv','ctr')}</td><td>${I(p+'pos','ctr')}</td><td>${I(p+'hand','ctr')}</td><td>${I(p+'bb','ctr')}</td><td>${I(p+'board')}</td><td>${I(p+'res','ctr')}</td><td>${I(p+'review')}</td></tr>`}
+  let e='';const R=entryRows();for(let r=0;r<R;r++){const p='e'+r+'.';e+=`<tr><td class="c">${r?'리엔트리 '+r:'첫 진입'}</td><td>${I(p+'time','ctr')}</td><td>${I(p+'lv','ctr')}</td><td>${NI(p+'paid','ctr')}</td><td>${I(p+'out','ctr')}</td><td>${I(p+'why')}</td></tr>`}
+  let x='';for(let r=7;r<=12;r++){const p='x'+r+'.';x+=`<tr><td class="c">${r}</td><td>${I(p+'time','ctr')}</td><td>${I(p+'lv','ctr')}</td><td>${NI(p+'chip','ctr')}</td><td>${I(p+'bb','ctr')}</td><td>${NI(p+'avg','ctr')}</td><td>${I(p+'left','ctr')}</td><td>${I(p+'cond','ctr')}</td><td>${I(p+'memo')}</td></tr>`}
+  return `<section class="sheet" id="pg-notes">${head('핸드 메모 · 리엔트리 기록','HAND NOTES',n,t)}
+<div class="sec">⑥ 다시 볼 핸드 (브레이크 때 선수에게 듣고 적기)</div>
+<p class="note" style="margin:0 0 1mm">카드 표기 예: A♠K♦ / 보드 Q♠7♥2♣ &nbsp;|&nbsp; 포지션: UTG · MP · HJ · CO · BTN · SB · BB</p>
+<table class="g tight"><colgroup><col style="width:7%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:22%"><col style="width:10%"><col></colgroup>
+<tr><th>레벨</th><th>내 위치</th><th>내 핸드</th><th>내 BB</th><th>보드 / 진행 (누가 뭘 했나)</th><th>결과</th><th>다시 볼 점 (잘함 / 실수?)</th></tr>${h}</table>
+<div class="sec">⑦ 엔트리 · 탈락 기록</div>
+<table class="g"><colgroup><col style="width:12%"><col style="width:14%"><col style="width:12%"><col style="width:16%"><col style="width:14%"><col></colgroup>
+<tr><th>회차</th><th>등록 시각</th><th>레벨</th><th>낸 금액</th><th>탈락 시각</th><th>탈락 핸드 / 이유</th></tr>${e}</table>
+<div class="sec">⑧ 추가 브레이크 (카드가 모자랄 때)</div>
+<table class="g"><colgroup><col style="width:8%"><col style="width:10%"><col style="width:9%"><col style="width:13%"><col style="width:8%"><col style="width:12%"><col style="width:11%"><col style="width:9%"><col></colgroup>
+<tr><th>#</th><th>시각</th><th>레벨</th><th>내 칩</th><th>BB</th><th>평균</th><th>남은/머니까지</th><th>컨디션</th><th>틸트 / 메모</th></tr>${x}</table></section>`}
+
+function pResult(n,t){return `<section class="sheet" id="pg-result">${head('대회 결과 · 돌아보기','RESULT &amp; REVIEW',n,t)}
+<div class="sec">⑨ 최종 결과</div>
+<table class="g"><colgroup><col style="width:22%"><col style="width:37%"><col style="width:22%"><col></colgroup>
+<tr>${L('최종 순위')}<td><span class="fx">${I('r.rank','u w12')}<span>등 / 총</span>${I('r.total','u w14')}<span>명</span></span></td>${L('끝난 시각 · 레벨')}<td><span class="fx">${I('r.endTime','u w14')}<span>/ Lv.</span>${I('r.endLv','u w10')}</span></td></tr>
+<tr>${L('머니권 진입')}<td><span class="fx">${OPT('r.itm','예')}${OPT('r.itm','아니오')}<span>(버블까지</span>${I('r.bubble','u w10')}<span>명이었음)</span></span></td>${L('최고 칩 / 칩리더 여부')}<td>${I('r.top')}</td></tr>
+<tr>${L('파이널 테이블')}<td>${OPT('r.ft','진출')}${OPT('r.ft','미진출')}</td>${L('딜(상금 나누기)')}<td><span class="fx">${OPT('r.deal','있음')}${OPT('r.deal','없음')}<span>내용:</span>${I('r.dealMemo')}</span></td></tr>
+</table>
+<div class="sub">손익 계산</div>
+<table class="g"><colgroup><col style="width:40%"><col></colgroup>
+<tr>${L('A. 바이인 합계 (바이인 × 횟수)')}<td><span class="fx"><span style="flex:1"></span>${NI('r.aUnit','u w20')}<span>×</span>${I('r.aCnt','u w8')}<span>회 =</span>${NI('r.aTot','r w30')}<span class="won">원</span></span></td></tr>
+<tr>${L('B. 경비 (식비·교통·숙박·팁)')}<td><span class="fx">${NI('r.b','r')}<span class="won">원</span></span></td></tr>
+<tr>${L('C. 받은 상금 (세금·수수료 뺀 금액)')}<td><span class="fx">${NI('r.c','r')}<span class="won">원</span></span></td></tr>
+<tr><td class="l">최종 손익 = C − A − B</td><td><span class="fx big">${I('r.net','r big')}<span class="won">원</span></span></td></tr>
+<tr>${L('예산(②) 지켰나?')}<td><span class="fx">${OPT('r.kept','지킴')}${OPT('r.kept','넘음')}<span>넘었다면 이유:</span>${I('r.keptWhy')}</span></td></tr>
+</table>
+<div class="sub">오늘의 숫자 (브레이크 카드에서 옮기기)</div>
+<table class="g"><colgroup><col style="width:19%"><col style="width:16%"><col style="width:16%"><col style="width:25%"><col></colgroup>
+<tr><th>브레이크 횟수</th><th>평균 컨디션</th><th>평균 집중도</th><th>틸트 신호 많았던 때</th><th>가장 짧았던 스택</th></tr>
+<tr><td>${I('r.sBreaks','ctr')}</td><td>${I('r.sCond','ctr')}</td><td>${I('r.sFocus','ctr')}</td><td>${I('r.sTilt','ctr')}</td><td>${I('r.sShort','ctr')}</td></tr></table>
+<div class="two"><div><div class="sec">⑩ 잘한 점 3가지</div><div class="lines">${[1,2,3].map(i=>`<div>${i}.${I('r.good'+i)}</div>`).join('')}</div></div>
+<div><div class="sec">⑪ 아쉬운 점 3가지</div><div class="lines">${[1,2,3].map(i=>`<div>${i}.${I('r.bad'+i)}</div>`).join('')}</div></div></div>
+<div class="sec">⑫ 탈락(또는 마지막) 핸드</div>
+<table class="g"><colgroup><col style="width:22%"><col></colgroup>
+<tr>${L('상황')}<td><span class="fx">Lv.${I('r.xLv','u w10')}<span>&nbsp; 내 위치</span>${I('r.xPos','u w12')}<span>&nbsp; 내 핸드</span>${I('r.xHand','u w16')}<span>&nbsp; 내 BB</span>${I('r.xBB','u w12')}<span>&nbsp; 상대 핸드</span>${I('r.xOpp','u w16')}</span></td></tr>
+<tr>${L('다시 해도 같은 선택?')}<td><span class="fx">${OPT('r.same','예')}${OPT('r.same','아니오')}<span>이유:</span>${I('r.sameWhy')}</span></td></tr></table>
+<div class="sec">⑬ 다음 대회에 바꿀 것 (한 가지만)</div>
+<div class="blank">${I('r.change1')}</div><div class="blank">${I('r.change2')}</div>
+<div class="sub" style="margin-top:3.5mm">매니저 한마디</div>
+<div class="blank">${I('r.mgr1')}</div><div class="blank">${I('r.mgr2')}</div>
+<p class="note">다 쓴 체크북은 사진을 찍어 보관하세요. 대회가 쌓이면 컨디션·스택 구간별 성적을 비교할 수 있습니다.</p></section>`}
+
+function renderAll(){
+  const LC=levelCount(),bp=LC/30,total=5+bp;
+  let h=pCover()+pInfo(1,total),n=2;
+  for(let b=0;b<bp;b++)h+=pBlinds(n++,total,b*30+1,b*30+30,b===0);
+  h+=pBreaks(n++,total,1)+pBreaks(n++,total,4)+pNotes(n++,total)+pResult(n++,total);
+  $('#pages').innerHTML=h;
+  $('#nav').innerHTML=[['pg-cover','표지'],['pg-info','① 대회 정보'],['pg-blind','② 블라인드'],['pg-break1','③ 브레이크 1~3'],['pg-break4','④ 브레이크 4~6'],['pg-notes','⑤ 핸드·리엔트리'],['pg-result','⑥ 결과']].map(([id,t])=>`<a href="#" data-go="${id}">${t}</a>`).join('');
+  recompute();paint();fit();addTips();wasDone=isDone(S);
+  if(curView==='vQuick')renderQuick();if(curView==='vRec')renderRec();if(curView==='vAlb')renderAlb();
+  lastSeg=null;tick();
+}
+
+/* ================= 자동 계산 ================= */
+function setAuto(k,v){
+  if(S.man[k])return;
+  if(v==null||(typeof v==='number'&&!Number.isFinite(v)))v='';
+  if(typeof v==='number')v=String(v);
+  S.f[k]=v;
+  if(v===''||v===false)S.auto[k]=0;else S.auto[k]=1;
+}
+function setMan(k,v,isCheck){S.f[k]=v;S.auto[k]=0;S.man[k]=(!isCheck&&v==='')?0:1}
+const G=k=>S.f[k], N=k=>num(S.f[k]), filled=k=>G(k)!=null&&G(k)!==''&&G(k)!==false;
+const zoneOf=b=>!Number.isFinite(b)?'':b>=40?'여유':b>=20?'보통':b>=10?'주의':'위험';
+function recompute(){
+  const LC=levelCount(),lm=N('info.levelMin'),be=N('info.breakEvery'),bm=N('info.breakMin'),late=N('info.lateLv');
+  let ps=NaN,pm=NaN,pb=false,pbm=NaN;
+  for(let n=1;n<=LC;n++){
+    const p='lv'+n+'.',has=filled(p+'bb')||filled(p+'sb');
+    setAuto(p+'min',has&&lm?lm:'');
+    setAuto(p+'brk',!!(has&&be>0&&n%be===0));
+    let st='';
+    if(has){if(n===1){const s=tmin(G('info.start'));st=Number.isFinite(s)?tstr(s):''}
+      else if(Number.isFinite(ps)&&Number.isFinite(pm))st=tstr(ps+pm+(pb?(Number.isFinite(pbm)?pbm:(bm||0)):0))}
+    setAuto(p+'start',st);
+    const memo=[];
+    if(n===late)memo.push('레이트 등록 마감'+(G('info.lateTime')?' '+G('info.lateTime'):''));
+    if(G(p+'brk')===true){const m=N(p+'bmin')||bm;memo.push('브레이크'+(m?' '+m+'분':''))}
+    setAuto(p+'memo',memo.join(' · '));
+    ps=tmin(G(p+'start'));pm=N(p+'min');pb=G(p+'brk')===true;pbm=N(p+'bmin');
+  }
+  const ent=N('info.entries'),stack=N('info.stack'),itm=N('info.itm'),buy=N('info.buyin');
+  for(let i=1;i<=6;i++){
+    const p='b'+i+'.',lv=N(p+'lv'),nx=Number.isFinite(lv)?'lv'+(lv+1)+'.':null;
+    setAuto(p+'nsb',nx?G(nx+'sb')||'':'');setAuto(p+'nbb',nx?G(nx+'bb')||'':'');setAuto(p+'nante',nx?G(nx+'ante')||'':'');
+    let bt='';if(Number.isFinite(lv)){const s=tmin(G('lv'+lv+'.start')),m=N('lv'+lv+'.min');if(Number.isFinite(s)&&Number.isFinite(m))bt=tstr(s+m)}
+    setAuto(p+'time',bt);
+    const chip=N(p+'chip'),big=N(p+'nbb')||(Number.isFinite(lv)?N('lv'+lv+'.bb'):NaN);
+    setAuto(p+'bb',chip&&big?fmt(chip/big):'');
+    setAuto(p+'zone',zoneOf(N(p+'bb')));
+    setAuto(p+'total',ent?fmt(ent):'');
+    const left=N(p+'left'),tot=N(p+'total');
+    setAuto(p+'avg',left&&tot&&stack?fmt(Math.round(tot*stack/left)):'');
+    const avg=N(p+'avg'),pct=chip&&avg?Math.round(chip/avg*100):NaN;
+    setAuto(p+'pct',pct);
+    const pc=N(p+'pct');setAuto(p+'cmp',!Number.isFinite(pc)?'':pc>=110?'위':pc>=90?'비슷':'아래');
+    setAuto(p+'toMoney',left&&itm?Math.max(0,left-itm):'');
+    setAuto(p+'itm',!!(left&&itm&&left<=itm));
+    const tc=[0,1,2,3,4].filter(j=>G(p+'t'+j)===true).length;setAuto(p+'tiltN',tc||'');
+  }
+  for(let r=7;r<=12;r++){
+    const p='x'+r+'.',lv=N(p+'lv'),chip=N(p+'chip');
+    const big=Number.isFinite(lv)?(N('lv'+(lv+1)+'.bb')||N('lv'+lv+'.bb')):NaN;
+    setAuto(p+'bb',chip&&big?fmt(chip/big):'');
+    const left=N(p+'left');setAuto(p+'avg',left&&ent&&stack?fmt(Math.round(ent*stack/left)):'');
+  }
+  let cnt=0,sum=0;const R=entryRows();
+  for(let r=0;r<R;r++){const p='e'+r+'.',used=filled(p+'time')||filled(p+'lv')||filled(p+'out')||filled(p+'why');
+    setAuto(p+'paid',used&&buy?fmt(buy):'');if(used||filled(p+'paid'))cnt++;const pd=N(p+'paid');if(Number.isFinite(pd))sum+=pd}
+  setAuto('r.aUnit',buy?fmt(buy):'');setAuto('r.aCnt',cnt||'');
+  const au=N('r.aUnit'),ac=N('r.aCnt');setAuto('r.aTot',sum?fmt(sum):(au&&ac?fmt(au*ac):''));
+  const A=N('r.aTot'),B=N('r.b'),C=N('r.c');
+  setAuto('r.net',(Number.isFinite(A)||Number.isFinite(C))?fmtS((C||0)-(A||0)-(B||0)):'');
+  const mx=N('budget.max');setAuto('r.kept',mx&&(A||B)?((A||0)+(B||0)<=mx?'지킴':'넘음'):'');
+  setAuto('r.total',ent?fmt(ent):'');
+  const rk=N('r.rank');setAuto('r.itm',rk&&itm?(rk<=itm?'예':'아니오'):'');
+  // 오늘의 숫자
+  let br=0,cs=[],fs=[],tMax=null,sMin=null;
+  for(let i=1;i<=6;i++){const p='b'+i+'.';if(!(filled(p+'chip')||filled(p+'lv')||filled(p+'cond')))continue;br++;
+    const c=N(p+'cond'),f=N(p+'focus');if(c)cs.push(c);if(f)fs.push(f);
+    const t=N(p+'tiltN');if(t&&(!tMax||t>tMax.v))tMax={v:t,s:`#${i} (${t}개)`};
+    const b=N(p+'bb');if(Number.isFinite(b)&&(!sMin||b<sMin.v))sMin={v:b,s:`#${i} · ${fmt(b)}BB`}}
+  for(let r=7;r<=12;r++){const p='x'+r+'.';if(!(filled(p+'chip')||filled(p+'lv')))continue;br++;const c=N(p+'cond');if(c)cs.push(c);
+    const b=N(p+'bb');if(Number.isFinite(b)&&(!sMin||b<sMin.v))sMin={v:b,s:`#${r} · ${fmt(b)}BB`}}
+  const av=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'';
+  setAuto('r.sBreaks',br?br+'회':'');setAuto('r.sCond',av(cs));setAuto('r.sFocus',av(fs));setAuto('r.sTilt',tMax?tMax.s:'');setAuto('r.sShort',sMin?sMin.s:'');
+  setAuto('cover.dv',[G('info.date'),G('info.venue')].filter(Boolean).join(' · '));
+  // ④ 리엔트리 기준 자동 체크 (1~3번)
+  const maxB=N('budget.buyins');setAuto('dec.q1',Number.isFinite(maxB)&&cnt?(cnt<maxB?'예':'아니오'):'');
+  const curLv=currentLevel();setAuto('dec.q2',Number.isFinite(late)&&curLv?(late-curLv>=2?'예':'아니오'):'');
+  let lastC=NaN,lastF=NaN;for(let i=6;i>=1;i--){const c=N('b'+i+'.cond'),f=N('b'+i+'.focus');if(c||f){lastC=c;lastF=f;break}}
+  setAuto('dec.q3',Number.isFinite(lastC)?((lastC>=3&&(!Number.isFinite(lastF)||lastF>=3))?'예':'아니오'):'');
+}
+function currentLevel(){const c=clockState();if(c&&c.seg)return c.seg.k==='lv'?c.seg.n:c.seg.n+1;let lv=NaN;for(let i=1;i<=6;i++){const v=N('b'+i+'.lv');if(Number.isFinite(v))lv=v}for(let r=7;r<=12;r++){const v=N('x'+r+'.lv');if(Number.isFinite(v))lv=v}return Number.isFinite(lv)?lv+1:NaN}
+const SHOWS={
+  'hdr.name':()=>G('info.name')||'',
+  'hdr.date':()=>md(G('info.date')),
+  'hint.q1':()=>{const m=N('budget.buyins'),c=N('r.aCnt');return Number.isFinite(m)?`(오늘 최대 ${m}회 · 지금까지 ${c||0}회)`:''},
+  'hint.q2':()=>filled('info.lateLv')?`(레이트 마감 Lv.${G('info.lateLv')}${G('info.lateTime')?' · '+G('info.lateTime'):''})`:'',
+  'hint.q5':()=>filled('info.entries')?`(현재 ${G('info.entries')}명${filled('info.itm')?' · 머니권 '+G('info.itm')+'등까지':''})`:'',
+  'dec.result':()=>{const a=[1,2,3,4,5].map(i=>G('dec.q'+i));if(a.includes('아니오'))return '→ 오늘은 여기까지';if(a.every(v=>v==='예'))return '→ 리엔트리 OK';return ''},
+  'ex.avg':()=>{const e=N('info.entries'),s=N('info.stack');return e&&s?`예) ${fmt(e)}명 × ${fmt(s)} ÷ 남은 인원 (40명이면 ${fmt(Math.round(e*s/40))})`:'예) 120명 × 20,000 ÷ 40명 = 60,000'}
+};
+function paint(){
+  const act=document.activeElement;
+  for(const el of $$('[data-k]')){
+    const k=el.dataset.k,v=S.f[k];
+    if(el.type==='checkbox'){el.checked=el.dataset.v!=null?String(v??'')===el.dataset.v:v===true;const lb=el.closest('.cb');if(lb)lb.classList.toggle('auto',!!S.auto[k]&&el.checked)}
+    else{if(el!==act){const s=v==null||v===false?'':String(v);if(el.value!==s)el.value=s}el.classList.toggle('is-auto',!!S.auto[k])}
+  }
+  for(const el of $$('[data-show]')){const f=SHOWS[el.dataset.show];el.textContent=f?f():''}
+  const r=$('[data-show="dec.result"]');if(r){r.className='res'+(r.textContent.includes('OK')?' ok':'')}
+  const cur=clockState(),curI=cur&&cur.seg?cur.seg:null;
+  for(const tr of $$('tr[data-lv]')){const n=+tr.dataset.lv;tr.classList.toggle('brk',G('lv'+n+'.brk')===true);
+    tr.classList.toggle('now',!!(curI&&curI.k==='lv'&&curI.n===n));tr.classList.toggle('past',!!(cur&&(cur.over||(curI&&(curI.n>n||(curI.n===n&&curI.k==='brk'))))))}
+  paintQuick();
+  fillSelect();
+}
+
+/* ================= 입력 처리 ================= */
+const REBUILD=new Set(['info.reMax','meta.levels']);
+function changed(keys){
+  S.updated=Date.now();S.pending=true;
+  const d=new Set(S.dirty||[]);keys.forEach(k=>d.add(k));S.dirty=[...d];
+  lsSave();schedulePush();
+  const dn=isDone(S);if(wasDone===false&&dn){toast('대회 종료 — "기록 · 통계"에 자동으로 보관했어요.',5000);fillSelect()}wasDone=dn;
+}
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.k||el.type==='checkbox')return;
+  setMan(el.dataset.k,el.value,false);recompute();paint();changed([el.dataset.k]);
+  if(REBUILD.has(el.dataset.k)){clearTimeout(rbT);rbT=setTimeout(renderAll,700)}});
+let rbT;
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.k)return;const k=el.dataset.k;
+  if(el.type==='checkbox'){const v=el.dataset.v!=null?(el.checked?el.dataset.v:''):el.checked;setMan(k,v,true);recompute();paint();changed([k]);return}
+  if(el.classList.contains('num')){const n=num(el.value);if(Number.isFinite(n)&&/^[\d,.\s만천억kK원₩]+$/.test(el.value.trim())){el.value=fmt(n);setMan(k,el.value,false);recompute();paint();changed([k])}}
+});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();const t=document.getElementById(a.dataset.go);if(t){const y=t.getBoundingClientRect().top+window.scrollY-$('.bar').offsetHeight-8;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}
+  if(e.target.matches('[data-close]'))e.target.closest('.dlg').classList.remove('on');
+  if(!e.target.closest('#menu'))$('#menu').open=false});
+
+/* ================= 대회 목록 ================= */
+function label(it){const n=it.f['info.name']||'(이름 없는 대회)',d=it.f['info.date']||'';return d?`${n} · ${d}`:n}
+function fillSelect(){
+  const sel=$('#sel'),ids=Object.keys(store.items).sort((a,b)=>String(store.items[b].f['info.date']||'').localeCompare(String(store.items[a].f['info.date']||''))||(store.items[b].updated||0)-(store.items[a].updated||0));
+  const opt=id=>`<option value="${esc(id)}"${id===store.current?' selected':''}>${esc(label(store.items[id]))}</option>`;
+  const live=ids.filter(id=>!isDone(store.items[id])),done=ids.filter(id=>isDone(store.items[id]));
+  const html=(live.length?`<optgroup label="진행 중 · 예정">${live.map(opt).join('')}</optgroup>`:'')+(done.length?`<optgroup label="끝난 대회 (기록 보관)">${done.map(opt).join('')}</optgroup>`:'');
+  if(sel.innerHTML!==html)sel.innerHTML=html;sel.value=store.current;
+}
+$('#sel').onchange=e=>{useItem(e.target.value);renderAll();window.scrollTo(0,0)};
+function makeNew(){const id=newId();store.items[id]=blank();store.items[id].f['info.date']=today();store.items[id].man['info.date']=1;store.items[id].dirty=['info.date'];store.items[id].pending=true;store.items[id].updated=Date.now();useItem(id);renderAll();schedulePush();window.scrollTo(0,0);return id}
+$('#bNew').onclick=()=>{makeNew();toast('새 체크북을 만들었어요. 앞의 대회는 목록에 그대로 있어요.')};
+$('#bDel').onclick=async()=>{$('#menu').open=false;
+  const ok=await ask('이 대회를 삭제할까요?',`"${label(S)}" 체크북을 지웁니다.${IN_ART?' 팀원 화면에서도 함께 사라집니다.':''} 되돌릴 수 없으니, 필요하면 먼저 "파일로 내보내기"로 보관하세요.`,'삭제');
+  if(!ok)return;const id=store.current;delete store.items[id];store.current=null;ensureItem();lsSave();renderAll();
+  if(col){try{await col.doc(id).delete()}catch(e){}}toast('삭제했어요.')};
+
+/* ================= 화면 맞춤 ================= */
+let fitMode=null;
+function fit(){const pg=$('#vBook');const w=document.documentElement.clientWidth;const need=Math.min(1,(w-20)/806);const on=fitMode===null?need<1:fitMode;pg.style.zoom=on?String(need):''}
+$('#bFit').onclick=()=>{const w=document.documentElement.clientWidth;fitMode=!($('#vBook').style.zoom&&$('#vBook').style.zoom!=='1');if(w>=806&&fitMode)fitMode=false;fit();$('#menu').open=false};
+window.addEventListener('resize',()=>fit());
+
+/* ================= 파일 내보내기/불러오기 ================= */
+function fileName(ext){return `체크북_${(S.f['info.name']||'대회').replace(/[\\/:*?"<>|\s]+/g,'_')}_${S.f['info.date']||today()}.${ext}`}
+async function saveFile(name,data,type){
+  if(IN_ART){const dl=await claude.use('downloads');if(!dl){toast('이 화면에서는 파일 받기를 쓸 수 없어요.');return false}
+    try{await dl.save({filename:name,data});return true}catch(e){toast('파일 받기가 취소되었어요.');return false}}
+  const blob=data instanceof Blob?data:new Blob([data],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}
+$('#bExp').onclick=async()=>{$('#menu').open=false;const data=JSON.stringify({app:'ap-checkbook',v:1,f:S.f,auto:S.auto,man:S.man},null,1);if(await saveFile(fileName('json'),data,'application/json'))toast('파일로 내보냈어요.')};
+$('#bOpen').onclick=()=>{$('#menu').open=false;$('#openFile').click()};
+$('#openFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!o.f)throw 0;const id=newId();store.items[id]={...blank(),f:o.f,auto:o.auto||{},man:o.man||{},updated:Date.now(),pending:true,dirty:Object.keys(o.man||{})};useItem(id);renderAll();schedulePush();toast('불러왔어요: '+label(S))}catch(err){toast('체크북 파일(.json)이 아니에요.')}};
+
+/* ================= 인쇄 · PDF ================= */
+function loadScript(src){return new Promise((res,rej)=>{if($$('script').some(s=>s.src===src))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function makePdf(album){
+  const btn=$('#bPrint');btn.disabled=true;const old=btn.textContent;
+  let restore=()=>{};
+  try{
+    btn.textContent='PDF 준비 중…';
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    for(const el of $$('#pages input')){if(el.type==='checkbox'){el.checked?el.setAttribute('checked',''):el.removeAttribute('checked')}else el.setAttribute('value',el.value)}
+    const pg=$('#vBook'),z=pg.style.zoom,wasOn=pg.classList.contains('on');pg.style.zoom='';pg.classList.add('on');document.body.classList.add('pdfmode');
+    const ap=$('#albPrint');if(album){await buildAlbumPrint();ap.style.cssText='display:block;position:absolute;left:-10000px;top:0'}
+    restore=()=>{pg.style.zoom=z;if(!wasOn)pg.classList.remove('on');ap.style.cssText='';document.body.classList.remove('pdfmode')};
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});const sheets=album?$$('#albPrint .sheet'):$$('#pages .sheet');
+    if(!sheets.length)throw new Error('empty');
+    for(let i=0;i<sheets.length;i++){btn.textContent=`PDF 만드는 중 ${i+1}/${sheets.length}`;
+      const c=await html2canvas(sheets[i],{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false});
+      if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297)}
+    restore();
+    const blob=pdf.output('blob');
+    if(await saveFile(album?fileName('pdf').replace('체크북_','앨범_'):fileName('pdf'),blob,'application/pdf'))toast('PDF를 저장했어요. 열어서 바로 인쇄할 수 있어요.',4000);
+  }catch(e){toast(e&&e.message==='empty'?'앨범에 사진이 아직 없어요.':'PDF를 만들지 못했어요. 인터넷 연결을 확인해 주세요.');restore()}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+async function printNow(album){
+  if(IN_ART)return makePdf(album);
+  if(album){await buildAlbumPrint();if(!$$('#albPrint .sheet').length){toast('앨범에 사진이 아직 없어요.');return}document.body.classList.add('print-album')}
+  toast('인쇄 창에서 "PDF로 저장"을 고르면 PDF 파일이 됩니다.',4000);
+  setTimeout(()=>{window.print();document.body.classList.remove('print-album')},400);
+}
+$('#bPrint').onclick=()=>printNow(curView==='vAlb');
+
+/* ================= 대회 자료 인식 ================= */
+const LABEL={name:'대회명',venue:'장소',date:'날짜',start:'시작 시각',buyin:'바이인',stack:'시작 스택',reentry:'리엔트리',reMax:'리엔트리 최대',lateLv:'레이트 마감 레벨',lateTime:'레이트 마감 시각',levelMin:'레벨 시간(분)',breakEvery:'브레이크 주기(레벨)',breakMin:'브레이크 시간(분)',entries:'총 엔트리',prize:'총 상금 / 보장',itm:'머니권(등까지)',first:'1등 상금'};
+const DEF=[
+ ['name',/(대회\s*명|대회\s*이름|이벤트\s*명|event\s*name|tournament\s*name|타이틀)/i,'text'],
+ ['venue',/(장소|venue|location|개최지)/i,'text'],
+ ['date',/(날짜|일자|일시|개최일|\bdate\b)/i,'date'],
+ ['stack',/(시작\s*(스택|칩)|스타팅\s*(스택|칩)|starting\s*(stack|chips?)|start\s*stack)/i,'int'],
+ ['start',/(시작\s*(시각|시간)|start\s*time|게임\s*시작|개시)/i,'time'],
+ ['buyin',/(바이\s*인|buy[\s-]*in|참가비|엔트리\s*피|entry\s*fee)/i,'money'],
+ ['reentry',/(리\s*엔트리|re[\s-]*entry|재\s*참가|리바이|rebuy)/i,'re'],
+ ['late',/(레이트|late\s*reg|(등록|레지|리\s*엔트리|엔트리)\s*마감)/i,'late'],
+ ['levelMin',/(레벨\s*(시간|업|길이)|블라인드\s*(업|시간)|level\s*(time|length|duration)|blind\s*levels?)/i,'min'],
+ ['brk',/(브레이크|휴식|\bbreaks?\b)/i,'brk'],
+ ['entries',/(총\s*엔트리|엔트리\s*수|참가\s*(인원|자\s*수|자)|총\s*인원|entries|entrants|total\s*players)/i,'int'],
+ ['prize',/(총\s*상금|상금\s*풀|보장|개런티|gtd|guarantee|prize\s*pool)/i,'text'],
+ ['itm',/(머니권|\bitm\b|입상|in\s*the\s*money|paid\s*places|places\s*paid|상금\s*지급)/i,'itm'],
+ ['first',/(1\s*등|1\s*위|우승\s*상금|1st|first\s*place|winner)/i,'money'],
+];
+function normRow(s){
+  s=s.replace(/"([^"]*)"/g,(m,a)=>a.replace(/,/g,''));
+  if(s.includes(',')){const fs=s.split(',');const th=/\d{1,3}$/.test(fs[0])&&fs.slice(1).every(f=>/^\d{3}(\D|$)/.test(f));s=th?s.replace(/(\d),(?=\d{3})/g,'$1'):fs.join(' ')}
+  s=s.replace(/\t|\||│/g,' ').replace(/(\d+(?:\.\d+)?)\s*[kK](?![a-z])/g,(m,a)=>String(Math.round(parseFloat(a)*1000))).replace(/(\d+(?:\.\d+)?)\s*만(?!\s*원)/g,(m,a)=>String(Math.round(parseFloat(a)*1e4)));
+  return s;
+}
+function parseRow(line,lastN){
+  let s=normRow(line);
+  if(/\d{4}\s*[-./년]|\d+\s*월\s*\d+/.test(s))return null;
+  let start='';const tm=s.match(/\b(\d{1,2}):(\d{2})\b/);if(tm){start=pad(+tm[1])+':'+tm[2];s=s.replace(/\b\d{1,2}:\d{2}\b/g,' ')}
+  let min=NaN;const mm=s.match(/(\d+)\s*(분|min|mins|minutes)\b/i);if(mm){min=+mm[1];s=s.replace(mm[0],' ')}
+  const isBrk=/(break|브레이크|휴식)/i.test(s);
+  s=s.replace(/(\d)\s*[\/~]\s*(\d)/g,'$1 $2').replace(/(\d)\s*-\s*(\d)/g,'$1 $2').replace(/(^|\s)[-–—](?=\s|$)/g,' 0 ');
+  const ex=s.match(/^\s*(?:lv\.?|level|레벨|l)\s*(\d+)/i);
+  const nums=(s.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  const ok=(a,b)=>a>0&&b>=a&&b<=a*3;
+  let n,rest;
+  if(ex){n=nums[0];rest=nums.slice(1)}
+  else{
+    const strip=s.replace(/(레벨|분|블라인드|앤티|안테|스몰|빅|브레이크|휴식|레이트|등록|마감|lv|level|min|sb|bb|ante|break)/gi,'');
+    if(/[가-힣]{2,}/.test(strip)||/[a-z]{4,}/i.test(strip))return null;
+    if(nums.length>=3&&Number.isInteger(nums[0])&&nums[0]>=1&&nums[0]<=100&&ok(nums[1],nums[2])&&!ok(nums[0],nums[1])){n=nums[0];rest=nums.slice(1)}
+    else if(nums.length>=2&&ok(nums[0],nums[1])&&nums[0]>=5){n=lastN+1;rest=nums}
+    else return null;
+  }
+  if(rest.length<2||!ok(rest[0],rest[1]))return null;
+  const r={n,sb:rest[0],bb:rest[1],ante:'',min:Number.isFinite(min)?min:'',start,brk:false};
+  const more=rest.slice(2);
+  if(more.length>=2){r.ante=more[0];if(r.min==='')r.min=more[1]}
+  else if(more.length===1){if(r.min===''&&more[0]<=90&&more[0]<r.sb&&more[0]!==r.bb)r.min=more[0];else r.ante=more[0]}
+  if(isBrk)r.brk=true;
+  return r;
+}
+function parseText(txt){
+  const out={info:{},levels:[]};const t=String(txt||'').trim();if(!t)return out;
+  if(t.startsWith('{')){try{const o=JSON.parse(t);if(o.f)return{file:o};return fromAI(o)}catch(e){}}
+  const lines=t.split(/\r?\n/);let lastN=0;const used=new Set();
+  lines.forEach((raw,idx)=>{
+    const line=raw.trim();if(!line)return;
+    const row=parseRow(line,lastN);
+    if(row){out.levels.push(row);lastN=row.n;used.add(idx);if(/(레이트|late)/i.test(line)&&!out.info.lateLv)out.info.lateLv=String(row.n);return}
+    if(out.levels.length&&/(break|브레이크|휴식|dinner|식사)/i.test(line)&&!/(레벨마다|every)/i.test(line)){
+      const m=line.match(/(\d+)\s*(분|min)/i)||line.match(/(\d+)/);const last=out.levels[out.levels.length-1];last.brk=true;if(m&&+m[1]<=120)last.bmin=+m[1];used.add(idx);return}
+    for(const[key,re,type]of DEF){
+      const m=line.match(re);if(!m)continue;
+      const rest=line.slice(m.index+m[0].length).replace(/^[\s:：\-=|)\]]+/,'').trim();
+      const I=out.info;let v;
+      if(type==='text'){v=rest.split(/\s*[|]\s*|\s{3,}/)[0].replace(/^["'“]|["'”]$/g,'').trim();if(key==='venue')v=v.split(/\s*\/\s*(?=날짜|일시|date)/i)[0];if(v&&!I[key])I[key]=v.slice(0,60);used.add(idx)}
+      else if(type==='date'){const d=dateFrom(rest);if(d&&!I.date){I.date=d;used.add(idx)}const tt=tmin(rest.replace(/\d{4}\s*[-./년]\s*\d{1,2}\s*[-./월]\s*\d{1,2}\s*일?/,''));if(Number.isFinite(tt)&&!I.start)I.start=tstr(tt)}
+      else if(type==='time'){const tt=tmin(rest);if(Number.isFinite(tt)&&!I.start){I.start=tstr(tt);used.add(idx)}}
+      else if(type==='money'||type==='int'){v=moneyFrom(rest);if(Number.isFinite(v)&&!I[key]){if(key==='first'&&v<1000)continue;I[key]=key==='first'?fmt(v)+'원':fmt(v);used.add(idx)}}
+      else if(type==='re'){if(!I.reentry)I.reentry=/(불가|불가능|없음|미허용|\bno\b|✕)/i.test(rest)?'불가':'가능';if(!I.reMax){if(/무제한|unlimited/i.test(rest))I.reMax='무제한';else{const r=rest.match(/(\d+)\s*(회|번|times|x|차)/i);if(r)I.reMax=r[1]}}used.add(idx)}
+      else if(type==='late'){const lv=rest.match(/(?:lv\.?|level|레벨)\s*(\d+)|(\d+)\s*(?:레벨|lv)/i);if(lv&&!I.lateLv)I.lateLv=lv[1]||lv[2];const tt=tmin(rest.replace(/(?:lv\.?|level|레벨)\s*\d+/i,''));if(Number.isFinite(tt)&&!I.lateTime&&/[:시]/.test(rest))I.lateTime=tstr(tt);used.add(idx)}
+      else if(type==='min'){const r=rest.match(/(\d+)\s*(분|min)/i)||rest.match(/(\d+)/);if(r&&+r[1]<=120&&!I.levelMin){I.levelMin=r[1];used.add(idx)}}
+      else if(type==='brk'){const e=line.match(/(\d+)\s*(레벨|levels?|lv)\s*(마다)?|every\s*(\d+)/i);if(e&&!I.breakEvery)I.breakEvery=e[1]||e[4];const ms=[...line.matchAll(/(\d+)\s*(분|min)/gi)];if(ms.length&&!I.breakMin)I.breakMin=ms[ms.length-1][1];used.add(idx)}
+      else if(type==='itm'){const p=rest.match(/(\d+(?:\.\d+)?)\s*%/);if(p)out.itmPct=+p[1];else{const r=rest.match(/(\d+)/);if(r&&!I.itm)I.itm=r[1]}used.add(idx)}
+    }
+  });
+  if(!out.info.name){for(let i=0;i<lines.length;i++){const l=lines[i].trim();if(!l||used.has(i))continue;if(l.length>=2&&l.length<=60&&!/\d{3,}/.test(l)&&!/[:：]/.test(l)){out.info.name=l;break}}}
+  if(out.itmPct&&!out.info.itm){const e=num(out.info.entries);if(e)out.info.itm=String(Math.floor(e*out.itmPct/100))}
+  return out;
+}
+function fromAI(o){
+  const out={info:{},levels:[]};const inf=o&&o.info||{};
+  for(const k of Object.keys(LABEL)){let v=inf[k];if(v==null||v===''||v===0)continue;
+    if(['buyin','stack','entries'].includes(k)){const n=num(v);v=Number.isFinite(n)?fmt(n):String(v)}
+    else if(k==='first'){const n=num(v);v=Number.isFinite(n)&&typeof v==='number'?fmt(n)+'원':String(v)}
+    else if(k==='date'){v=dateFrom(String(v))||String(v)}
+    out.info[k]=String(v).slice(0,80)}
+  if(Array.isArray(o.levels))o.levels.forEach((l,i)=>{const sb=num(l.sb),bb=num(l.bb);if(!Number.isFinite(bb))return;
+    out.levels.push({n:+l.n||i+1,sb:Number.isFinite(sb)?sb:'',bb,ante:Number.isFinite(num(l.ante))&&num(l.ante)>0?num(l.ante):'',min:Number.isFinite(num(l.min))?num(l.min):'',start:l.start&&Number.isFinite(tmin(l.start))?tstr(tmin(l.start)):'',brk:!!l.brk,bmin:Number.isFinite(num(l.breakMin))?num(l.breakMin):undefined})});
+  return out;
+}
+let parsed=null;
+function preview(p){
+  parsed=p;const pv=$('#impPv');
+  if(p.file){pv.innerHTML=`<b>체크북 파일</b>입니다: ${esc(p.file.f['info.name']||'(이름 없음)')} — 적용하면 이 내용 전체를 불러옵니다.`;pv.hidden=false;$('#impApplyRow').hidden=false;return}
+  const keys=Object.keys(p.info);
+  if(!keys.length&&!p.levels.length){pv.hidden=true;$('#impApplyRow').hidden=true;$('#impMsg').textContent='알아볼 수 있는 내용이 없어요. 항목 이름(예: "바이인: 33만원")을 붙여서 넣어 보세요.';return}
+  $('#impMsg').textContent='';
+  let h='<table>'+keys.map(k=>`<tr><td>${esc(LABEL[k]||k)}</td><td>${esc(p.info[k])}</td></tr>`).join('');
+  if(p.levels.length){const br=p.levels.filter(l=>l.brk).map(l=>'Lv.'+l.n);
+    h+=`<tr><td>블라인드 구조</td><td><b>${p.levels.length}개 레벨</b> (Lv.${p.levels[0].n} ${fmt(p.levels[0].sb)}/${fmt(p.levels[0].bb)} ~ Lv.${p.levels[p.levels.length-1].n} ${fmt(p.levels[p.levels.length-1].sb)}/${fmt(p.levels[p.levels.length-1].bb)})${br.length?'<br>브레이크: '+esc(br.join(', ')):''}</td></tr>`}
+  h+='</table><p class="small" style="margin:8px 0 0">빈 항목은 그대로 두고, 위 항목만 바꿉니다. 블라인드 표는 새 구조로 바뀝니다.</p>';
+  pv.innerHTML=h;pv.hidden=false;$('#impApplyRow').hidden=false;
+}
+function applyParsed(p,asNew){
+  if(p.file){const id=newId();store.items[id]={...blank(),f:p.file.f,auto:p.file.auto||{},man:p.file.man||{},updated:Date.now(),pending:true,dirty:Object.keys(p.file.man||{})};useItem(id);renderAll();schedulePush();return}
+  if(asNew)makeNew();
+  const keys=[];
+  const put=(k,v)=>{S.f[k]=v;S.man[k]=1;S.auto[k]=0;keys.push(k)};
+  for(const[k,v]of Object.entries(p.info))put('info.'+k,v);
+  if(p.levels.length){
+    for(const k of Object.keys(S.f))if(/^lv\d+\./.test(k)){if(S.f[k]!==''&&S.f[k]!==false){S.f[k]='';keys.push(k)}S.man[k]=0;S.auto[k]=0}
+    const maxN=Math.max(...p.levels.map(l=>l.n));put('meta.levels',String(Math.ceil(maxN/30)*30));
+    for(const l of p.levels){const q='lv'+l.n+'.';
+      put(q+'sb',l.sb===''?'':fmt(l.sb));put(q+'bb',fmt(l.bb));if(l.ante!=='')put(q+'ante',fmt(l.ante));
+      if(l.min!=='')put(q+'min',String(l.min));if(l.start)put(q+'start',l.start);if(l.brk)put(q+'brk',true);if(l.bmin)put(q+'bmin',String(l.bmin))}
+  }
+  renderAll();changed(keys);
+}
+$('#bImp').onclick=()=>{$('#dImp').classList.add('on');$('#impNew').checked=hasData(S);$('#impMsg').textContent=''};
+$('#impFileB').onclick=()=>$('#impFile').click();
+let impImage=null;
+$('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#impFileN').textContent=f.name;
+  if(f.type.startsWith('image/')){impImage=f;if($('#impAI').hidden){$('#impMsg').textContent='사진 인식은 claude.ai 링크로 연 앱에서만 됩니다. 글자로 붙여넣어 주세요.'}else{$('#impMsg').textContent='사진을 넣었어요. "Claude에게 맡기기"를 누르세요.'}return}
+  impImage=null;$('#impTxt').value=await f.text();preview(parseText($('#impTxt').value))};
+$('#impGo').onclick=()=>preview(parseText($('#impTxt').value));
+$('#impApply').onclick=()=>{if(!parsed)return;applyParsed(parsed,$('#impNew').checked);$('#dImp').classList.remove('on');toast('대회 자료를 채웠어요. 파란 글씨는 자동으로 계산된 값이에요.',4000)};
+const AI_PROMPT=`너는 홀덤(포커) 토너먼트 안내 자료에서 정보를 뽑는 도우미다. 아래 자료(글 또는 이미지)에서 값을 찾아 JSON 하나만 출력하라. 설명 문장은 쓰지 마라. 자료에 없는 값은 키를 빼라. 숫자는 쉼표 없는 숫자로.
+형식: {"info":{"name":"대회명","venue":"장소","date":"YYYY-MM-DD","start":"HH:MM","buyin":330000,"stack":30000,"reentry":"가능 또는 불가","reMax":"최대 리엔트리 횟수 또는 무제한","lateLv":8,"lateTime":"HH:MM","levelMin":20,"breakEvery":4,"breakMin":10,"entries":120,"prize":"총 상금/보장 문구","itm":15,"first":"1등 상금 문구"},"levels":[{"n":1,"sb":100,"bb":200,"ante":200,"min":20,"brk":false,"breakMin":0,"start":"HH:MM"}]}
+levels는 블라인드 구조표의 각 레벨이다. brk=true는 그 레벨이 끝난 뒤 브레이크가 있다는 뜻이고 breakMin은 그 브레이크 시간(분)이다. 브레이크 줄 자체는 레벨로 넣지 마라. 금액이 '33만원'이면 330000처럼 바꿔라.`;
+let sample=null;
+async function aiRun(){
+  const txt=$('#impTxt').value.trim();if(!txt&&!impImage){$('#impMsg').textContent='먼저 자료를 붙여넣거나 사진을 골라 주세요.';return}
+  const b=$('#impAI');b.disabled=true;$('#impMsg').textContent='Claude가 읽는 중… (10~30초)';
+  try{const opts={modelTier:'default'};if(impImage)opts.images=[impImage];
+    const v=await sample.json(AI_PROMPT+'\n\n자료:\n'+(txt||'(이미지 참고)'),opts);
+    preview(fromAI(v));if(!$('#impPv').hidden)$('#impMsg').textContent=''}
+  catch(e){$('#impMsg').textContent=e&&e.code==='rate_limited'?'잠시 후 다시 눌러 주세요.':e&&e.code==='not_granted'?'Claude 사용이 허용되지 않았어요.':'읽지 못했어요. 자동 인식을 써 보세요.';if(e&&e.code==='not_granted')b.hidden=true}
+  finally{b.disabled=false}
+}
+$('#impAI').onclick=aiRun;
+
+/* ================= 저장 · 팀 공유 ================= */
+let db=null,col=null,remoteOk=false,pushT,pushing=false,retryT;
+const ENC=k=>k.replace(/\./g,'~'),DEC=k=>k.replace(/~/g,'.');
+const encMap=(o,keys)=>{const r={};for(const k of keys||Object.keys(o))if(o[k]!==undefined)r[ENC(k)]=o[k];return r};
+const decMap=o=>{const r={};for(const k in o||{})r[DEC(k)]=o[k];return r};
+function status(s){const el=$('#st');
+  const m={local:'<b>●</b> 이 기기에 자동 저장됨',saving:'<b>●</b> 저장 중…',team:'<b>●</b> 팀과 함께 저장됨',offline:'<b style="color:#e89">●</b> 연결 안 됨 · 이 기기에 저장 중',ro:'<b style="color:#e89">●</b> 보기 전용 · 이 기기에만 저장'};
+  el.innerHTML=m[s]||s}
+function schedulePush(){if(!col){status(IN_ART&&remoteOk===false?'local':'local');return}status('saving');clearTimeout(pushT);pushT=setTimeout(push,600)}
+async function push(){
+  if(!col||pushing||!remoteOk)return;pushing=true;let fail=false;
+  try{for(const id of Object.keys(store.items)){const it=store.items[id];if(!it.pending)continue;
+      const dirty=[...(it.dirty||[])];it.dirty=[];it.pending=false;
+      const meta={name:it.f['info.name']||'',date:it.f['info.date']||'',updated:it.updated||Date.now()};
+      try{if(it.synced)await col.doc(id).update({...meta,f:encMap(it.f,dirty),man:encMap(it.man,dirty)});
+        else await col.doc(id).set({...meta,f:encMap(it.f),man:encMap(it.man)});it.synced=true}
+      catch(e){
+        if(e&&e.code==='invalid_argument'&&it.synced){try{await col.doc(id).set({...meta,f:encMap(it.f),man:encMap(it.man)});continue}catch(e2){e=e2}}
+        it.pending=true;it.dirty=[...new Set([...dirty,...(it.dirty||[])])];fail=true;
+        if(e&&e.code==='invalid_argument'){status('ro');remoteOk=false;break}
+        if(e&&(e.code==='revoked'||e.code==='not_granted')){status('offline');remoteOk=false;break}
+      }}}
+  finally{pushing=false;lsSave()}
+  if(fail&&remoteOk){status('offline');clearTimeout(retryT);retryT=setTimeout(push,8000)}
+  else if(!fail&&remoteOk)status(Object.values(store.items).some(i=>i.pending)?'saving':'team');
+  if(remoteOk&&Object.values(store.items).some(i=>i.pending)&&!fail){clearTimeout(pushT);pushT=setTimeout(push,400)}
+}
+function mergeRemote(id,data){
+  let it=store.items[id];const isNew=!it;if(isNew){it=store.items[id]=blank()}
+  const f=decMap(data.f),man=decMap(data.man),dirty=new Set(it.dirty||[]);let structural=false;
+  for(const k in f){if(dirty.has(k))continue;if(it.f[k]!==f[k]){if(REBUILD.has(k))structural=true;it.f[k]=f[k];}it.man[k]=man[k]?1:0;if(man[k])it.auto[k]=0}
+  it.synced=true;if(!it.updated||data.updated>it.updated)it.updated=data.updated;
+  return{structural,isNew};
+}
+async function initRemote(){
+  if(!IN_ART){status('local');return}
+  status('saving');
+  try{sample=await claude.use('sample')}catch(e){sample=null}
+  if(sample){$('#impAI').hidden=false;try{const lim=await sample.limits();if(!lim||!lim.images)$('#aiHint').hidden=true}catch(e){}}else $('#aiHint').hidden=true;
+  claude.use('dictation').then(d=>{if(d)bindDict(d)}).catch(()=>{});
+  claude.use('assets').then(a=>{assets=a;if(curView==='vAlb')renderAlb()}).catch(()=>{});
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(!db){status('local');return}
+  col=db.collection('tournaments');
+  const timer=setTimeout(()=>{if(!remoteOk)status('offline')},10000);
+  col.onSnapshot(snap=>{
+    if(snap.metadata.fromCache&&!remoteOk){for(const d of snap.docs)if(!store.items[d.id]||!store.items[d.id].pending)mergeRemote(d.id,d.data());ensureItem();renderAll();return}
+    clearTimeout(timer);
+    let rebuild=false,cur=store.current;
+    if(!remoteOk){
+      remoteOk=true;const ids=new Set(snap.docs.map(d=>d.id));
+      for(const id of Object.keys(store.items)){const it=store.items[id];if(!ids.has(id)){if(it.synced&&!it.pending)delete store.items[id];else if(!hasData(it)&&id!==cur)delete store.items[id];else{it.pending=hasData(it);it.synced=false;it.dirty=Object.keys(it.man).filter(k=>it.man[k])}}}
+      for(const d of snap.docs)mergeRemote(d.id,d.data());
+      // 아무것도 안 쓴 빈 체크북이 지금 화면이고 팀 대회가 있으면, 가장 최근 팀 대회를 보여 준다
+      if(store.items[cur]&&!hasData(store.items[cur])&&!store.items[cur].synced&&snap.docs.length){delete store.items[cur];store.current=null}
+      ensureItem();renderAll();lsSave();push();status(Object.values(store.items).some(i=>i.pending)?'saving':'team');return
+    }
+    for(const ch of snap.docChanges()){
+      const id=ch.doc.id;
+      if(ch.type==='removed'){if(store.items[id]&&!store.items[id].pending){delete store.items[id];if(id===cur){store.current=null;rebuild=true;toast('다른 사람이 이 대회를 삭제했어요.')}}continue}
+      const r=mergeRemote(id,ch.doc.data());if(id===cur&&r.structural)rebuild=true;
+    }
+    ensureItem();
+    if(rebuild)renderAll();else{recompute();paint();
+      const v=$('#'+curView);if((curView==='vAlb'||curView==='vRec')&&!(v&&v.contains(document.activeElement)))(curView==='vAlb'?renderAlb:renderRec)()}
+    lsSave();
+  },err=>{clearTimeout(timer);status('offline');remoteOk=false});
+}
+function flushLocal(){lsSave();if(col&&remoteOk)push()}
+window.addEventListener('pagehide',flushLocal);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushLocal()});
+
+/* ================= 끝난 대회 판단 ================= */
+function isDone(it){const f=it.f||{};return f['meta.done']===true||!!(f['r.rank']||f['r.c']||f['r.endTime'])}
+let wasDone=null;
+
+/* ================= 화면 전환 ================= */
+let curView='vBook';
+function show(v){curView=v;for(const b of $$('.tabs button'))b.classList.toggle('on',b.dataset.view===v);
+  for(const s of $$('.view'))s.classList.toggle('on',s.id===v);
+  $('#nav').style.display=v==='vBook'?'':'none';
+  $('#bPrint').textContent=v==='vAlb'?'앨범 PDF':'인쇄 · PDF';
+  if(v==='vQuick'){qPick=null;renderQuick()}if(v==='vRec')renderRec();if(v==='vAlb')renderAlb();
+  window.scrollTo(0,0)}
+for(const b of $$('.tabs button'))b.onclick=()=>show(b.dataset.view);
+
+/* ================= 실시간 대회 시계 ================= */
+function schedule(){
+  const LC=levelCount(),lm=N('info.levelMin'),bm=N('info.breakMin'),segs=[];
+  for(let n=1;n<=LC;n++){const p='lv'+n+'.';if(!filled(p+'bb'))break;const m=N(p+'min')||lm;if(!m)break;
+    segs.push({k:'lv',n,dur:m*60000,sb:G(p+'sb')||'',bb:G(p+'bb')||'',ante:G(p+'ante')||''});
+    if(G(p+'brk')===true)segs.push({k:'brk',n,dur:(N(p+'bmin')||bm||10)*60000})}
+  return segs;
+}
+function clockState(){
+  if(!S)return null;const segs=schedule();if(!segs.length)return null;
+  let start=NaN;const pz=N('clk.pause');const now=pz||Date.now();
+  if(filled('clk.at')){const kind=G('clk.kind')||'lv',lv=N('clk.lv'),idx=segs.findIndex(s=>s.k===kind&&s.n===lv);
+    if(idx>=0){start=N('clk.at')+N('clk.left')*1000-segs[idx].dur;for(let i=idx-1;i>=0;i--)start-=segs[i].dur}}
+  if(!Number.isFinite(start)){const d=String(G('info.date')||'').match(/^(\d{4})-(\d{2})-(\d{2})$/),st=tmin(G('info.start'));
+    if(!d||!Number.isFinite(st))return null;start=new Date(+d[1],+d[2]-1,+d[3],Math.floor(st/60),st%60).getTime()}
+  if(now<start)return{pre:true,until:start-now,segs,start};
+  let t=start;for(let i=0;i<segs.length;i++){const s=segs[i];if(now<t+s.dur)return{i,seg:s,left:t+s.dur-now,segs,t,paused:!!pz};t+=s.dur}
+  return{over:true,segs};
+}
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${pad(m)}:${pad(x)}`};
+const durK=ms=>{const m=Math.round(ms/60000);return m>=60?`${Math.floor(m/60)}시간 ${m%60}분`:`${m}분`};
+let lastSeg=null,tickT=null;
+function tick(){
+  const box=$('#clock');if(!S){box.classList.remove('on');return}
+  const c=clockState();
+  if(!c||c.over||isDone(S)||(c.pre&&c.until>36*3600e3)){box.classList.remove('on');$('#alerts').classList.remove('on');if(lastSeg!==null){lastSeg=null}renderAlerts(c);return}
+  box.classList.add('on');
+  if(c.pre){$('#ckLvT').textContent='시작 전';$('#ckBl').innerHTML='';$('#ckT').textContent=dur(c.until);$('#ckT').className='ck-t';
+    $('#ckSub').innerHTML=`<b>${esc(G('info.start')||'')}</b> 시작 · Lv.1 ${esc(c.segs[0].sb)}/${esc(c.segs[0].bb)}`;renderAlerts(c);return}
+  const s=c.seg,segs=c.segs;
+  let after=c.left,nb=null,lateLeft=null;const late=N('info.lateLv');
+  for(let j=c.i+1;j<segs.length;j++){if(segs[j].k==='brk'&&nb===null)nb=after;if(segs[j].k==='lv'&&segs[j].n===late&&lateLeft===null)lateLeft=after+segs[j].dur;after+=segs[j].dur}
+  if(s.k==='lv'&&s.n===late)lateLeft=c.left;
+  const nextLv=segs.slice(c.i+1).find(x=>x.k==='lv');
+  if(s.k==='lv'){$('#ckLvT').textContent='Lv.'+s.n;$('#ckBl').innerHTML=`${esc(s.sb)}/${esc(s.bb)}${s.ante?` <small>앤티 ${esc(s.ante)}</small>`:''}`}
+  else{$('#ckLvT').textContent='브레이크';$('#ckBl').innerHTML=`<small>Lv.${s.n} 끝 · 다음 Lv.${s.n+1}</small>`}
+  $('#ckT').textContent=(c.paused?'일시정지 ':'')+dur(c.left);$('#ckT').className='ck-t'+(s.k==='brk'?' brk':'');
+  const sub=[];
+  if(nextLv)sub.push(`다음 <b>${esc(nextLv.sb)}/${esc(nextLv.bb)}</b>`);
+  if(s.k==='lv'&&nb!==null)sub.push(`브레이크까지 <b>${dur(nb)}</b>`);
+  if(lateLeft!==null&&Number.isFinite(late))sub.push(`레이트 마감까지 <b>${dur(lateLeft)}</b>`);
+  else if(Number.isFinite(late)&&s.n>late)sub.push('레이트 등록 마감됨');
+  $('#ckSub').innerHTML=sub.join(' · ');
+  const key=s.k+s.n;
+  if(lastSeg!==key){const first=lastSeg===null;lastSeg=key;recompute();paint();
+    if(!first&&s.k==='brk'){toast('브레이크 시작! 물·간식 먼저 건네고 → "빠른 입력"으로 기록하세요.',6000);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+    else if(!first&&s.k==='lv')toast(`Lv.${s.n} 시작 · 블라인드 ${s.sb}/${s.bb}`,4000)}
+  renderAlerts(c,{lateLeft,late});
+}
+function startTick(){clearInterval(tickT);tickT=setInterval(tick,1000)}
+
+/* 시계 맞추기 창 */
+$('#ckOpen').onclick=()=>{const c=clockState();const d=$('#dClk');
+  const s=c&&c.seg;$$('input[name=ckK]').forEach(r=>r.checked=r.value===(s?s.k:'lv'));
+  $('#ckLv').value=s?s.n:1;$('#ckM').value=s?Math.floor(c.left/60000):'';$('#ckS').value=s?Math.floor(c.left/1000)%60:'';
+  $('#ckPause').textContent=filled('clk.pause')?'재개':'일시정지';
+  $('#ckLvNote').textContent=$('input[name=ckK]:checked').value==='brk'?'(이 레벨이 끝난 뒤 브레이크)':'';
+  d.classList.add('on')};
+$$('input[name=ckK]').forEach(r=>r.onchange=()=>{$('#ckLvNote').textContent=r.value==='brk'?'(이 레벨이 끝난 뒤 브레이크)':''});
+function setClk(o){const keys=[];for(const[k,v]of Object.entries(o)){setMan('clk.'+k,v===''?'':String(v),false);keys.push('clk.'+k)}recompute();paint();changed(keys);lastSeg=null;tick()}
+$('#ckGo').onclick=()=>{const kind=$('input[name=ckK]:checked').value,lv=+$('#ckLv').value,m=+$('#ckM').value||0,s=+$('#ckS').value||0;
+  const segs=schedule();if(!segs.some(x=>x.k===kind&&x.n===lv)){toast(kind==='brk'?`Lv.${lv} 뒤에는 브레이크가 없어요. 구조표의 브레이크 칸을 확인하세요.`:`Lv.${lv}이(가) 구조표에 없어요.`);return}
+  setClk({kind,lv,left:m*60+s,at:Date.now(),pause:''});$('#dClk').classList.remove('on');toast('대회장 시계에 맞췄어요.')};
+$('#ckPause').onclick=()=>{if(filled('clk.pause')){setClk({at:Date.now(),pause:''});toast('시계를 다시 돌려요.')}
+  else{const c=clockState();if(!c||!c.seg){toast('지금은 진행 중인 레벨이 없어요.');return}setClk({kind:c.seg.k,lv:c.seg.n,left:Math.round(c.left/1000),at:Date.now(),pause:Date.now()});toast('시계를 멈췄어요.')}
+  $('#dClk').classList.remove('on')};
+$('#ckAuto').onclick=()=>{setClk({kind:'',lv:'',left:'',at:'',pause:''});$('#dClk').classList.remove('on');toast('일정표(시작 시각 + 구조표)대로 돌아가요.')};
+
+/* ================= 자동 경고 ================= */
+const shownAlerts=new Set();
+function renderAlerts(c,x={}){
+  const out=[];
+  if(S&&!isDone(S)){
+    const A=N('r.aTot')||0,B=N('r.b')||0,stop=N('budget.stop'),maxB=N('budget.buyins'),cnt=N('r.aCnt')||0;
+    if(stop&&A+B>=stop)out.push(['stop','',`손절선(${fmt(stop)}원)에 도달했어요. 약속대로 오늘은 귀가를 권합니다.`]);
+    else if(Number.isFinite(maxB)&&cnt>=maxB)out.push(['maxb','warn',`최대 바이인 ${maxB}회를 다 썼어요. 더 이상 리엔트리하지 않습니다.`]);
+    let li=0;for(let i=1;i<=6;i++)if(filled('b'+i+'.chip')||filled('b'+i+'.lv')||filled('b'+i+'.cond'))li=i;
+    if(li){const t=N('b'+li+'.tiltN');if(t>=2)out.push(['tilt'+li,'',`틸트 신호 ${t}개 (브레이크 #${li}). 화장실·산책 3분, 다음 레벨 첫 3핸드는 폴드 권유.`]);
+      const bb=N('b'+li+'.bb');if(Number.isFinite(bb)&&bb<10)out.push(['short'+li,'warn',`스택 ${fmt(bb)}BB — 위험 구간. 올인 아니면 폴드.`])}
+    if(c&&c.seg&&x.lateLeft!=null&&x.lateLeft<=45*60e3)out.push(['late'+Math.ceil(x.lateLeft/600e3),'warn',`레이트 등록 마감까지 ${durK(x.lateLeft)}. 리엔트리 여부를 미리 정해 두세요.`]);
+    if(c&&c.seg&&c.seg.k==='brk')out.push(['brk'+c.seg.n,'info',`브레이크 중 (${dur(c.left)} 남음) — 물·간식 먼저, 그다음 칩·인원 → "빠른 입력"`]);
+  }
+  const box=$('#alerts');box.innerHTML=out.map(a=>`<div class="${a[1]}">${esc(a[2])}</div>`).join('');box.classList.toggle('on',out.length>0);
+  for(const a of out)if(!shownAlerts.has(a[0])){shownAlerts.add(a[0]);if(a[1]===''){toast(a[2],6000);try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}}
+}
+
+/* ================= 빠른 입력 (핸드폰용) ================= */
+let qPick=null,qHand=null;
+const cardUsed=i=>i<=6?['chip','lv','cond','left'].some(x=>filled('b'+i+'.'+x)):['chip','lv','cond','left'].some(x=>filled('x'+i+'.'+x));
+function defaultCard(){
+  const nowM=new Date().getHours()*60+new Date().getMinutes();let last=0;
+  for(let i=1;i<=12;i++)if(cardUsed(i))last=i;
+  if(last){const t=tmin(G((last<=6?'b':'x')+last+'.time'));if(Number.isFinite(t)&&Math.abs(nowM-t)<=25)return last}
+  for(let i=1;i<=12;i++)if(!cardUsed(i))return i;return 12;
+}
+function prefillCard(i){
+  if(cardUsed(i))return;const p=(i<=6?'b':'x')+i+'.';const c=clockState();const keys=[];
+  if(c&&c.seg){const lv=c.seg.k==='brk'?c.seg.n:c.seg.n;if(!filled(p+'lv')){setMan(p+'lv',String(lv),false);keys.push(p+'lv')}}
+  if(c&&(c.seg||c.over)&&!S.man[p+'time']){const d=new Date();setMan(p+'time',pad(d.getHours())+':'+pad(d.getMinutes()),false);keys.push(p+'time')}
+  if(keys.length){recompute();changed(keys)}
+}
+const MIC='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
+const QF=(k,label,o={})=>`<label class="qf"><span>${label}${o.tip?tipBtn(o.tip):''}</span>${o.area?`<textarea data-k="${k}" placeholder="${esc(o.ph||'')}"></textarea>`:`<input data-k="${k}" class="${o.num?'num':''}" ${o.num?'inputmode="decimal"':''} placeholder="${esc(o.ph||'')}" autocomplete="off">`}${o.note?`<em class="qnote">${o.note}</em>`:''}</label>`;
+const QM=(k,label,o={})=>`<div class="qrow">${QF(k,label,o)}<button class="mic" data-mic="${k}" aria-label="${esc(label)} 말로 입력" hidden>${MIC}</button></div>`;
+const PK=(k,v,t=v,cls='')=>`<label class="pk ${cls}"><input type="checkbox" data-k="${k}" data-v="${esc(v)}"><span>${t}</span></label>`;
+const PB=(k,t,cls='')=>`<label class="pk ${cls}"><input type="checkbox" data-k="${k}"><span>${t}</span></label>`;
+function renderQuick(){
+  if(qPick==null){qPick=defaultCard();prefillCard(qPick)}
+  const i=qPick,b=i<=6,p=(b?'b':'x')+i+'.';
+  let firstEmptyH=0;for(let r=0;r<12;r++){if(!['lv','hand','board','review'].some(x=>filled('h'+r+'.'+x))){firstEmptyH=r;break}firstEmptyH=11}
+  if(qHand==null)qHand=firstEmptyH;
+  const h='h'+qHand+'.';
+  $('#vQuick').innerHTML=`<div class="q">
+<details class="qc" ${hasData(S)&&cardUsed(1)?'':'open'}><summary style="cursor:pointer;font-weight:700;color:var(--gold)">브레이크 때 매니저 순서 (처음이면 펼쳐 보세요)</summary>
+<ol style="margin:8px 0 0;padding-left:20px;line-height:1.8;color:#ddd">
+<li><b>물·간식 먼저</b> 건네기. 숫자는 그다음.</li>
+<li><b>칩</b>과 <b>남은 인원</b> 묻기 → 아래에 입력하면 BB 수·구간이 자동 계산돼요.</li>
+<li><b>컨디션·집중도</b>를 1~5점으로 물어보기.</li>
+<li>틸트 신호가 보이면 체크. <b>2개 이상</b>이면 3분 산책 + 다음 레벨 첫 3핸드 폴드 권유.</li>
+<li>핸드 얘기는 결과 말고 <b>판단</b>만: "그때 몇 BB였어?"</li>
+<li>다음 레벨 계획 한 가지 정하고 끝.</li></ol></details>
+<h2>브레이크 기록 <small>${b?'3~4쪽 브레이크 카드':'5쪽 추가 브레이크'}와 같은 칸이에요</small></h2>
+<div class="qnum">${Array.from({length:12},(_,j)=>j+1).map(n=>`<button data-qc="${n}" class="${n===i?'on':''} ${cardUsed(n)?'done':''}" aria-label="브레이크 ${n}">${n}</button>`).join('')}</div>
+<div class="qc"><h3>#${i} 브레이크 · 기본</h3><div class="qg">
+${QF(p+'time','시각',{ph:'15:20',note:'시계가 돌면 자동으로 들어가요'})}
+${QF(p+'lv','방금 끝난 레벨 (Lv.)',{num:1,ph:'4',tip:'level'})}
+${QF(p+'chip','내 칩',{num:1,ph:'42000',tip:'stack'})}
+${QF(p+'left','남은 인원',{num:1,ph:'80'})}
+${b?QF(p+'total','총 엔트리',{num:1,ph:'120',note:'대회 정보에서 자동'}):''}
+</div>
+<div class="qout">
+<div><span>BB 수${tipBtn('bbs')}</span><b data-show="q.bb"></b><i data-show="q.zone" class="zone"></i></div>
+<div><span>평균 스택${tipBtn('avg')}</span><b data-show="q.avg"></b></div>
+${b?`<div><span>평균 대비</span><b data-show="q.pct"></b></div><div><span>머니권까지${tipBtn('itm')}</span><b data-show="q.money"></b></div>`:''}
+</div>
+<p class="qnote" data-show="q.zoneTip"></p></div>
+<div class="qc"><h3>컨디션 · 집중도 <small style="color:#999;font-weight:400">(1 나쁨 ~ 5 최고)</small></h3>
+<div style="display:grid;gap:10px"><div><div class="qnote" style="margin:0 0 6px">컨디션</div><div class="picks">${[1,2,3,4,5].map(n=>PK(p+'cond',String(n),n,'n')).join('')}</div></div>
+${b?`<div><div class="qnote" style="margin:0 0 6px">집중도</div><div class="picks">${[1,2,3,4,5].map(n=>PK(p+'focus',String(n),n,'n')).join('')}</div></div>`:''}</div></div>
+${b?`<div class="qc"><h3>몸 챙기기</h3><div class="picks">${['물','간식/식사','화장실','스트레칭·걷기','휴대폰 내려놓기'].map((t,j)=>PB(p+'y'+j,t)).join('')}</div></div>
+<div class="qc"><h3>틸트 신호${tipBtn('tilt')} <small style="color:#999;font-weight:400" data-show="q.tilt"></small></h3><div class="picks">${['큰 팟 연속 패배','말투 짜증·한숨','액션이 빨라짐','핸드 얘기 반복','복수심'].map((t,j)=>PB(p+'t'+j,t,'bad')).join('')}</div>
+<p class="qnote">2개 이상이면 위에 경고가 떠요.</p></div>
+<div class="qc"><h3>메모</h3>
+${QM(p+'hand','기억할 핸드',{area:1,ph:'예) Lv.4 BTN AQo 22BB 오픈 → BB 3벳 → 콜, 보드 K72 …'})}
+${QM(p+'table','테이블 상황',{ph:'강한/공격적인 사람 위치, 약한 사람, 내 이미지'})}
+</div>
+<div class="qc"><h3>다음 레벨 계획</h3><div class="picks">${['그대로','더 타이트','더 공격','푸시/폴드 모드'].map(t=>PK(p+'plan',t)).join('')}${tipBtn('pushfold')}</div>
+<div style="margin-top:10px">${QM(p+'word','한마디',{ph:'선수에게 한 줄'})}</div></div>`
+:`<div class="qc"><h3>메모</h3>${QM(p+'memo','틸트 / 메모',{area:1})}</div>`}
+<div class="qc"><h3>다시 볼 핸드 <small style="color:#999;font-weight:400">(5쪽 ⑥ 표 ${qHand+1}번째 줄)</small></h3>
+<p class="qnote" style="margin:0 0 8px">카드 표기 예: A♠K♦ · 보드 Q♠7♥2♣</p>
+<div class="qg">${QF(h+'lv','레벨',{ph:'6'})}${QF(h+'hand','내 핸드',{ph:'AQo'})}${QF(h+'bb','내 BB',{ph:'22'})}${QF(h+'res','결과',{ph:'승/패'})}</div>
+<div style="margin-top:10px"><div class="qnote" style="margin:0 0 6px">내 위치${tipBtn('pos')}</div><div class="picks">${['UTG','MP','HJ','CO','BTN','SB','BB'].map(t=>PK(h+'pos',t)).join('')}</div></div>
+<div style="margin-top:10px">${QM(h+'board','보드 / 진행 (누가 뭘 했나)',{area:1,tip:'board'})}${QM(h+'review','다시 볼 점 (잘함 / 실수?)')}</div>
+<div class="row"><button class="qbtn ghost" id="qhPrev">◀ 이전 핸드</button><button class="qbtn" id="qhNext">다음 핸드 적기 ▶</button></div></div>
+<div class="row" style="margin-top:16px"><button class="qbtn ghost" data-goview="vBook">체크북에서 보기</button></div>
+</div>`;
+  for(const bt of $$('[data-qc]'))bt.onclick=()=>{qPick=+bt.dataset.qc;prefillCard(qPick);renderQuick();window.scrollTo(0,0)};
+  $('#qhPrev').onclick=()=>{qHand=Math.max(0,qHand-1);renderQuick()};
+  $('#qhNext').onclick=()=>{qHand=Math.min(11,qHand+1);renderQuick();const t=$('#vQuick input[data-k="h'+qHand+'.lv"]');if(t)t.scrollIntoView({block:'center'})};
+  const gv=$('[data-goview]');if(gv)gv.onclick=()=>show('vBook');
+  setupMics();paint();
+}
+const ZONE_C={'여유':['#f1ece2','#222'],'보통':['#e7d7b5','#222'],'주의':['#d7a774','#222'],'위험':['#8e1b1b','#fff']};
+const ZONE_T={'여유':'40BB 이상 — 여유. 다양한 플레이 가능.','보통':'20~40BB — 보통. 오픈·3벳 위주로.','주의':'10~20BB — 주의. 올인 타이밍을 준비하세요.','위험':'10BB 미만 — 위험. 올인 아니면 폴드.'};
+function qp(){return (qPick<=6?'b':'x')+qPick+'.'}
+Object.assign(SHOWS,{
+  'q.bb':()=>qPick?(G(qp()+'bb')?G(qp()+'bb')+' BB':'—'):'',
+  'q.zone':()=>{if(!qPick)return'';const z=qPick<=6?G(qp()+'zone'):zoneOf(N(qp()+'bb'));return z||''},
+  'q.zoneTip':()=>{if(!qPick)return'';const z=qPick<=6?G(qp()+'zone'):zoneOf(N(qp()+'bb'));return z?ZONE_T[z]:'칩과 레벨을 넣으면 BB 수가 계산돼요.'},
+  'q.avg':()=>qPick&&G(qp()+'avg')?G(qp()+'avg'):'—',
+  'q.pct':()=>qPick&&G(qp()+'pct')?G(qp()+'pct')+'% '+(G(qp()+'cmp')||''):'—',
+  'q.money':()=>qPick&&G(qp()+'toMoney')!==undefined&&G(qp()+'toMoney')!==''?(G(qp()+'itm')===true?'ITM 진입!':G(qp()+'toMoney')+'명'):'—',
+  'q.tilt':()=>qPick&&G(qp()+'tiltN')?'→ '+G(qp()+'tiltN')+'개':''
+});
+function paintQuick(){const z=$('#vQuick [data-show="q.zone"]');if(z){const c=ZONE_C[z.textContent];z.style.cssText=c?`background:${c[0]};color:${c[1]}`:'display:none'}}
+
+/* ================= 음성 입력 ================= */
+let dict=null,micEl=null,micKey=null,localRec=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function appendText(k,txt){txt=String(txt||'').trim();if(!txt)return;const cur=String(S.f[k]||'');const v=cur?cur.replace(/\s+$/,'')+' '+txt:txt;setMan(k,v,false);recompute();paint();changed([k])}
+function micState(on){for(const b of $$('.mic'))b.classList.toggle('on',on&&b.dataset.mic===micKey)}
+function setupMics(){
+  const can=!!dict||!!SR;for(const b of $$('.mic')){b.hidden=!can;b.onclick=()=>micClick(b.dataset.mic)}
+}
+function micClick(k){
+  if(micKey){const same=micKey===k;stopMic();if(same)return}
+  micKey=k;micState(true);
+  if(dict){dict.start().catch(e=>{micKey=null;micState(false);if(e&&e.code==='not_granted'){dict=null;setupMics();toast('마이크 사용이 허용되지 않았어요. 글자로 입력해 주세요.')}else toast('음성 입력을 시작하지 못했어요.')});return}
+  try{localRec=new SR();localRec.lang='ko-KR';localRec.interimResults=false;localRec.continuous=true;
+    localRec.onresult=e=>{for(let j=e.resultIndex;j<e.results.length;j++)if(e.results[j].isFinal)appendText(micKey||k,e.results[j][0].transcript)};
+    localRec.onend=()=>{micKey=null;micState(false)};localRec.onerror=()=>{micKey=null;micState(false);toast('음성 입력이 끊겼어요.')};localRec.start();toast('말씀하세요. 다시 누르면 멈춰요.')}
+  catch(e){micKey=null;micState(false);toast('이 브라우저에서는 음성 입력을 쓸 수 없어요.')}
+}
+function stopMic(){if(dict){dict.stop().catch(()=>{})}if(localRec){try{localRec.stop()}catch(e){}localRec=null}micKey=null;micState(false)}
+function bindDict(d){dict=d;d.onFinal(({text})=>{if(micKey)appendText(micKey,text)});d.onState(({state})=>{if(state==='idle'){micKey=null;micState(false)}});setupMics()}
+
+/* ================= 기록 · 통계 ================= */
+function statOf(id){
+  const it=store.items[id],f=it.f,n=k=>num(f[k]),on=k=>f[k]!=null&&f[k]!==''&&f[k]!==false;
+  const buy=n('info.buyin');let A=0,cnt=0;
+  for(let r=0;r<8;r++){const p='e'+r+'.';if(!(['time','lv','out','why'].some(x=>on(p+x))||on(p+'paid')))continue;cnt++;const pd=n(p+'paid');A+=Number.isFinite(pd)?pd:(buy||0)}
+  if(it.man&&it.man['r.aTot']&&Number.isFinite(n('r.aTot')))A=n('r.aTot');
+  if(!cnt&&buy){A=buy;cnt=1}
+  const B=n('r.b')||0,C=n('r.c')||0,rank=n('r.rank'),tot=n('r.total')||n('info.entries'),itm=n('info.itm');
+  const cashed=f['r.itm']==='예'||(rank&&itm&&rank<=itm)||C>0;
+  const conds=[],bbs=[];for(let i=1;i<=6;i++){const c=n('b'+i+'.cond');if(c)conds.push(c);const s=n('b'+i+'.chip'),lv=n('b'+i+'.lv');let big=n('b'+i+'.nbb');if(!big&&Number.isFinite(lv))big=n('lv'+(lv+1)+'.bb')||n('lv'+lv+'.bb');if(s&&big)bbs.push(s/big)}
+  for(let r=7;r<=12;r++){const c=n('x'+r+'.cond');if(c)conds.push(c)}
+  return{id,name:f['info.name']||'(이름 없는 대회)',date:f['info.date']||'',A,B,C,net:C-A-B,cnt,rank,tot,cashed,cond:conds.length?conds.reduce((a,b)=>a+b,0)/conds.length:NaN,bbs,photos:Object.keys(f).filter(k=>/^ph\./.test(k)&&f[k]).length}
+}
+function renderRec(){
+  const all=Object.keys(store.items).filter(id=>isDone(store.items[id])).map(statOf).sort((a,b)=>a.date.localeCompare(b.date));
+  const el=$('#vRec');
+  if(!all.length){el.innerHTML=`<div class="rec"><h2>기록 · 통계</h2><p class="lead">대회가 끝나면 여기에 자동으로 보관돼요.</p><div class="panel empty">아직 끝난 대회가 없어요.<br>체크북 6쪽(결과)에 <b>최종 순위</b>나 <b>받은 상금</b>을 적으면 그 대회는 "끝난 대회"로 자동 보관되고, 여기서 성적을 모아 보여 줘요.</div></div>`;return}
+  const sum=k=>all.reduce((a,s)=>a+(Number.isFinite(s[k])?s[k]:0),0);
+  const A=sum('A'),B=sum('B'),C=sum('C'),net=C-A-B,roi=A?(C-A)/A*100:NaN,cash=all.filter(s=>s.cashed).length;
+  const ranks=all.filter(s=>s.rank&&s.tot).map(s=>s.rank/s.tot*100);
+  const cls=v=>v>0?'pos':v<0?'neg':'';
+  // 컨디션별
+  const grp=[['3.5점 이상',s=>s.cond>=3.5],['2.5~3.5점',s=>s.cond>=2.5&&s.cond<3.5],['2.5점 미만',s=>s.cond<2.5]].map(([t,fn])=>{const g=all.filter(s=>Number.isFinite(s.cond)&&fn(s));return{t,n:g.length,net:g.reduce((a,s)=>a+s.net,0)/(g.length||1),cash:g.length?g.filter(s=>s.cashed).length/g.length*100:NaN}});
+  const zc={'여유':0,'보통':0,'주의':0,'위험':0};let zt=0;for(const s of all)for(const b of s.bbs){zc[zoneOf(b)]++;zt++}
+  el.innerHTML=`<div class="rec"><h2>기록 · 통계</h2><p class="lead">끝난 대회 ${all.length}개를 모았어요. 결과를 적은 대회는 자동으로 여기에 들어와요.</p>
+<div class="tiles">
+<div class="tile"><span>총 손익</span><b class="${cls(net)}">${fmtS(Math.round(net))}원</b><small>상금 − 바이인 − 경비</small></div>
+<div class="tile"><span>수익률 (ROI)${tipBtn('roi')}</span><b class="${cls(roi)}">${Number.isFinite(roi)?fmtS(Math.round(roi))+'%':'—'}</b><small>바이인 ${fmt(A)}원 기준</small></div>
+<div class="tile"><span>머니권 진입${tipBtn('itm')}</span><b>${Math.round(cash/all.length*100)}%</b><small>${all.length}개 중 ${cash}개</small></div>
+<div class="tile"><span>평균 순위</span><b>${ranks.length?'상위 '+Math.round(ranks.reduce((a,b)=>a+b,0)/ranks.length)+'%':'—'}</b><small>순위 ÷ 참가자 수</small></div>
+<div class="tile"><span>받은 상금 합계</span><b>${fmt(C)}원</b><small>경비 ${fmt(B)}원</small></div>
+</div>
+<div class="panel"><h3>누적 손익</h3><p class="qnote" style="margin:0 0 6px">대회가 쌓일수록 선이 어디로 가는지 보세요. 점에 손가락을 대면 그 대회가 나와요.</p><div class="fig" id="figNet"><svg id="svgNet" role="img" aria-label="대회별 누적 손익 그래프"></svg><div class="tip" id="tipNet"></div></div></div>
+<div class="two2">
+<div class="panel"><h3>컨디션별 성적</h3><p class="qnote" style="margin:0 0 6px">브레이크 카드 컨디션 평균으로 나눴어요.</p><table class="tbl"><tr><th>평균 컨디션</th><th class="n">대회</th><th class="n">평균 손익</th><th class="n">머니권</th></tr>
+${grp.map(g=>`<tr><td>${g.t}</td><td class="n">${g.n}</td><td class="n ${cls(g.net)}">${g.n?fmtS(Math.round(g.net)):'—'}</td><td class="n">${Number.isFinite(g.cash)?Math.round(g.cash)+'%':'—'}</td></tr>`).join('')}</table></div>
+<div class="panel"><h3>브레이크 때 스택 구간${tipBtn('bbs')}</h3><p class="qnote" style="margin:0 0 6px">브레이크 카드 ${zt}장 기준. 위험·주의가 많으면 초반 운영을 돌아보세요.</p>
+<div class="bars">${Object.entries(zc).map(([z,v])=>`<div><span>${z}</span><i style="width:${zt?v/zt*100:0}%;background:${ZONE_C[z][0]==='#f1ece2'?'#cfc6b4':ZONE_C[z][0]}"></i><em>${v}장 · ${zt?Math.round(v/zt*100):0}%</em></div>`).join('')}</div></div>
+</div>
+<div class="panel"><h3>대회 목록</h3><div class="scroll"><table class="tbl"><tr><th>날짜</th><th>대회명</th><th class="n">순위</th><th class="n">바이인</th><th class="n">상금</th><th class="n">손익</th><th class="n">컨디션</th><th class="n">사진</th></tr>
+${all.slice().reverse().map(s=>`<tr class="go" data-open="${esc(s.id)}"><td>${esc(s.date)}</td><td>${esc(s.name)}</td><td class="n">${s.rank?fmt(s.rank)+(s.tot?' / '+fmt(s.tot):''):'—'}</td><td class="n">${fmt(s.A)}${s.cnt>1?` <small>(${s.cnt}회)</small>`:''}</td><td class="n">${fmt(s.C)}</td><td class="n ${cls(s.net)}">${fmtS(Math.round(s.net))}</td><td class="n">${Number.isFinite(s.cond)?s.cond.toFixed(1):'—'}</td><td class="n">${s.photos||''}</td></tr>`).join('')}</table></div>
+<p class="qnote">줄을 누르면 그 대회 체크북이 열려요.</p></div></div>`;
+  for(const tr of $$('[data-open]',el))tr.onclick=()=>{useItem(tr.dataset.open);renderAll();show('vBook')};
+  drawNet(all);
+}
+let roNet=null;
+function drawNet(all){
+  const s=$('#svgNet'),tip=$('#tipNet');if(!s)return;
+  let acc=0;const pts=all.map(x=>({...x,cum:(acc+=x.net)}));
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=W<520?46:64,R=16,T=16,Bm=28;
+    const vals=pts.map(p=>p.cum).concat(0),mn=Math.min(...vals),mx=Math.max(...vals),span=(mx-mn)||1;
+    const y=v=>T+(mx-v)/span*(H-T-Bm),x=i=>pts.length<2?(L+W-R)/2:L+i*(W-L-R)/(pts.length-1);
+    const tk=[mx,(mx+mn)/2,mn];const man=v=>Math.abs(v)>=1e4?fmt(Math.round(v/1e4))+'만':fmt(Math.round(v));
+    let g=tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c2c32"/><text x="${L-8}" y="${y(v)+4}" fill="#9a9a9a" font-size="12" text-anchor="end">${man(v)}</text>`).join('');
+    g+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="#77777f" stroke-dasharray="4 4"/>`;
+    g+=`<polyline fill="none" stroke="#d4b06a" stroke-width="2" stroke-linejoin="round" points="${pts.map((p,i)=>x(i)+','+y(p.cum)).join(' ')}"/>`;
+    g+=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.cum)}" r="5" fill="#d4b06a" stroke="#18181c" stroke-width="2"/>`).join('');
+    const lp=pts[pts.length-1];g+=`<text x="${Math.min(x(pts.length-1),W-R)}" y="${y(lp.cum)-12}" fill="#f1f1f1" font-size="13" font-weight="700" text-anchor="end">${fmtS(Math.round(lp.cum))}원</text>`;
+    if(W>=520)g+=pts.map((p,i)=>(pts.length<=8||i%Math.ceil(pts.length/8)===0)?`<text x="${x(i)}" y="${H-8}" fill="#9a9a9a" font-size="11" text-anchor="middle">${esc(p.date.slice(5))}</text>`:'').join('');
+    g+=`<rect x="0" y="0" width="${W}" height="${H}" fill="transparent" id="netHit"/>`;
+    s.innerHTML=g;
+    const hit=s.querySelector('#netHit');const mv=e=>{const r=s.getBoundingClientRect();const cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(x(i)-cx);if(d<bd){bd=d;bi=i}});const p=pts[bi];
+      tip.innerHTML=`<b>${esc(p.name)}</b><br>${esc(p.date)} · 이 대회 ${fmtS(Math.round(p.net))}원<br>누적 ${fmtS(Math.round(p.cum))}원`;tip.style.display='block';
+      const tx=Math.min(Math.max(x(bi)-tip.offsetWidth/2,0),W-tip.offsetWidth);tip.style.left=tx+'px';tip.style.top=Math.max(0,y(p.cum)-tip.offsetHeight-14)+'px'};
+    hit.onmousemove=mv;hit.ontouchstart=mv;hit.ontouchmove=mv;hit.onmouseleave=()=>tip.style.display='none'};
+  if(roNet)roNet.disconnect();roNet=new ResizeObserver(draw);roNet.observe(s);draw();
+}
+
+/* ================= 추억 앨범 ================= */
+let assets=null,albAll=false;
+const IDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const r=indexedDB.open('apcb-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+  async put(id,blob){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(blob,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+  async get(id){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('p').objectStore('p').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async del(id){const d=await this.open();return new Promise(res=>{const t=d.transaction('p','readwrite');t.objectStore('p').delete(id);t.oncomplete=res;t.onerror=res})}};
+const urlCache={};
+function photosOf(it){return Object.keys(it.f).filter(k=>/^ph\./.test(k)&&it.f[k]).map(k=>{try{const o=JSON.parse(it.f[k]);o.id=k.slice(3);o.cap=it.f['phc.'+o.id]||'';return o}catch(e){return null}}).filter(Boolean).sort((a,b)=>a.at-b.at)}
+async function srcOf(p){if(p.s==='asset')return '/_blob/'+encodeURIComponent(p.a);if(urlCache[p.a])return urlCache[p.a];try{const b=await IDB.get(p.a);if(b){urlCache[p.a]=URL.createObjectURL(b);return urlCache[p.a]}}catch(e){}return ''}
+function shrink(file,max=1600){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',0.85)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};img.src=u})}
+$('#phFile').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  toast(`사진 ${files.length}장 올리는 중…`,20000);let ok=0;const keys=[];
+  const c=clockState(),lv=c&&c.seg?c.seg.n:'';
+  for(const f of files){try{const b=await shrink(f);const id=newId();let rec;
+      if(IN_ART&&assets){const r=await assets.upload(b);rec={s:'asset',a:r.id,at:Date.now(),lv}}
+      else{await IDB.put(id,b);rec={s:'idb',a:id,at:Date.now(),lv}}
+      setMan('ph.'+id,JSON.stringify(rec),false);keys.push('ph.'+id);ok++}catch(err){}}
+  if(keys.length)changed(keys);renderAlb();toast(ok===files.length?`사진 ${ok}장을 앨범에 넣었어요.`:`${files.length}장 중 ${ok}장만 넣었어요.`)};
+function renderAlb(){
+  const el=$('#vAlb');const ids=albAll?Object.keys(store.items).sort((a,b)=>String(store.items[b].f['info.date']||'').localeCompare(String(store.items[a].f['info.date']||''))):[store.current];
+  const canUp=!IN_ART||!!assets;
+  let h=`<div class="alb"><div class="alb-top"><h2>추억 앨범</h2>
+<button class="qbtn ghost" id="albMode">${albAll?'이 대회만 보기':'모든 대회 보기'}</button>
+${canUp?'<button class="qbtn" id="albAdd">+ 사진 넣기</button>':''}</div>
+<p class="qnote">${canUp?'대회장 사진, 결과표, 팀 사진을 넣고 한 줄을 적어 두세요. 위의 "앨범 PDF"로 인쇄용 앨범을 만들 수 있어요.':'사진 넣기는 편집 권한이 있는 사람만 할 수 있어요.'}${IN_ART?'':' (이 버전의 사진은 이 기기에만 저장돼요.)'}</p>`;
+  let any=false;
+  for(const id of ids){const it=store.items[id];if(!it)continue;const ps=photosOf(it);if(albAll&&!ps.length)continue;any=any||ps.length>0;const st=statOf(id);
+    h+=`<div class="alb-sec"><div class="alb-h"><b>${esc(st.name)}</b><span>${esc(st.date)}${it.f['info.venue']?' · '+esc(it.f['info.venue']):''}</span><span>${isDone(it)?(st.rank?`${fmt(st.rank)}등${st.tot?' / '+fmt(st.tot)+'명':''} · `:'')+`손익 ${fmtS(Math.round(st.net))}원`:'진행 중'}</span></div>
+<div class="pgrid">${ps.map((p,j)=>`<figure class="pol" style="--r:${((j*37)%5-2)*0.7}deg;margin:0"><button class="ph" data-lb="${esc(id)}|${j}" data-img="${esc(p.s)}|${esc(p.a)}" aria-label="사진 크게 보기"></button>
+${id===store.current?`<input data-k="phc.${esc(p.id)}" placeholder="한 줄 남기기…" aria-label="사진 메모">`:`<input value="${esc(p.cap)}" readonly aria-label="사진 메모">`}
+<div class="meta"><span>${new Date(p.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${p.lv?' · Lv.'+esc(p.lv):''}</span>${id===store.current&&canUp?`<button class="del" data-del="${esc(p.id)}">지우기</button>`:''}</div></figure>`).join('')}</div>
+${!ps.length?'<div class="panel empty" style="margin-top:12px">아직 사진이 없어요. "+ 사진 넣기"로 첫 장을 남겨 보세요.</div>':''}</div>`}
+  if(albAll&&!any)h+='<div class="panel empty" style="margin-top:16px">아직 어느 대회에도 사진이 없어요.</div>';
+  el.innerHTML=h+'</div>';
+  $('#albMode').onclick=()=>{albAll=!albAll;renderAlb()};
+  const add=$('#albAdd');if(add)add.onclick=()=>$('#phFile').click();
+  for(const b of $$('[data-img]',el)){const[s,a]=b.dataset.img.split('|');srcOf({s,a}).then(u=>{if(u)b.style.backgroundImage=`url("${u}")`})}
+  for(const b of $$('[data-lb]',el))b.onclick=()=>{const[id,j]=b.dataset.lb.split('|');openLb(id,+j)};
+  for(const b of $$('[data-del]',el))b.onclick=async()=>{if(!await ask('이 사진을 지울까요?','앨범에서 사진을 지웁니다. 되돌릴 수 없어요.','지우기'))return;
+    const k='ph.'+b.dataset.del;let o=null;try{o=JSON.parse(S.f[k])}catch(e){}
+    setMan(k,'',false);changed([k]);renderAlb();
+    try{if(o&&o.s==='asset'&&assets)await assets.delete(o.a);if(o&&o.s==='idb')await IDB.del(o.a)}catch(e){}};
+  paint();
+}
+let lbList=[];
+async function openLb(id,j){const it=store.items[id];lbList=photosOf(it);const strip=$('#lbS');
+  strip.innerHTML=lbList.map((p,i)=>`<figure data-i="${i}"><img alt=""><figcaption></figcaption></figure>`).join('');
+  $$('#lbS figure').forEach(async(fg,i)=>{fg.querySelector('img').src=await srcOf(lbList[i]);fg.querySelector('figcaption').textContent=lbList[i].cap||''});
+  $('#lb').classList.add('on');requestAnimationFrame(()=>{strip.children[j]&&strip.children[j].scrollIntoView({inline:'center',block:'nearest'});lbCount()})}
+function lbIdx(){const s=$('#lbS');return Math.round(s.scrollLeft/(s.clientWidth||1))}
+function lbCount(){$('#lbN').textContent=lbList.length?`${lbIdx()+1} / ${lbList.length}`:''}
+function lbGo(d){const s=$('#lbS');const i=Math.min(lbList.length-1,Math.max(0,lbIdx()+d));s.scrollTo({left:i*s.clientWidth,behavior:'smooth'})}
+$('#lbS').addEventListener('scroll',()=>lbCount());
+$('#lbP').onclick=()=>lbGo(-1);$('#lbNx').onclick=()=>lbGo(1);$('#lbX').onclick=()=>$('#lb').classList.remove('on');
+document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='ArrowLeft')lbGo(-1);if(e.key==='ArrowRight')lbGo(1);if(e.key==='Escape')$('#lb').classList.remove('on')});
+async function buildAlbumPrint(){
+  const ids=albAll?Object.keys(store.items):[store.current];let h='';const jobs=[];
+  for(const id of ids){const it=store.items[id];if(!it)continue;const ps=photosOf(it);if(!ps.length)continue;const st=statOf(id);
+    for(let k=0;k<ps.length;k+=6){const part=ps.slice(k,k+6);
+      h+=`<section class="sheet alb-sheet"><header class="ph"><img class="ph-logo" src="logo.png" alt=""><div class="ph-bar"></div><div class="ph-t"><b>추억 앨범</b><span>MEMORIES</span></div><div class="ph-r"><div>${esc(st.name)}</div><div class="pg">${esc(st.date)}</div></div></header>
+${k===0?`<div class="alb-info"><span>장소 <b>${esc(it.f['info.venue']||'-')}</b></span><span>순위 <b>${st.rank?fmt(st.rank)+'등'+(st.tot?' / '+fmt(st.tot)+'명':''):'-'}</b></span><span>손익 <b>${isDone(it)?fmtS(Math.round(st.net))+'원':'-'}</b></span></div>`:''}
+<div class="agrid">${part.map(p=>{const j=jobs.length;jobs.push(p);return `<div class="apol"><img data-j="${j}" alt=""><p>${esc(p.cap)}</p><small>${new Date(p.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${p.lv?' · Lv.'+esc(p.lv):''}</small></div>`}).join('')}</div></section>`}}
+  const ap=$('#albPrint');ap.innerHTML=h;
+  await Promise.all($$('img[data-j]',ap).map(async im=>{const u=await srcOf(jobs[+im.dataset.j]);if(!u)return;await new Promise(r=>{im.onload=im.onerror=r;im.src=u})}));
+}
+
+/* ================= 용어 설명 ================= */
+const TERMS={
+  buyin:['바이인','대회 참가비. 이 돈을 내고 시작 칩(스택)을 받습니다.'],
+  stack:['스택','내가 가진 칩. "시작 스택"은 처음 받는 칩 수입니다.'],
+  reentry:['리엔트리','탈락한 뒤 참가비를 다시 내고 새 칩으로 다시 들어가는 것. 레이트 등록 마감 전까지만 됩니다.'],
+  late:['레이트 등록','대회가 시작된 뒤에도 늦게 참가(또는 리엔트리)할 수 있는 시간. 정해진 레벨이 끝나면 마감됩니다.'],
+  level:['레벨','블라인드가 오르는 단계. 정해진 시간(예: 20분)마다 다음 레벨로 넘어갑니다.'],
+  blind:['블라인드 (SB/BB)','매 판 두 자리가 의무로 내는 돈. SB=스몰 블라인드, BB=빅 블라인드(보통 SB의 2배). 칩 크기는 BB 몇 개인지로 셉니다.'],
+  ante:['앤티','블라인드와 별도로 판마다 내는 의무 베팅. 요즘은 BB 자리 한 명이 테이블 몫을 대신 내는 "BB 앤티"가 일반적입니다.'],
+  bbs:['BB 수','내 칩 ÷ 빅 블라인드. 스택 여유를 보는 기본 숫자. 40BB+ 여유 · 20~40 보통 · 10~20 주의 · 10 미만 위험.'],
+  avg:['평균 스택','(총 엔트리 × 시작 스택) ÷ 남은 인원. 내가 평균보다 위인지 아래인지 보는 기준.'],
+  itm:['머니권 (ITM)','In The Money. 상금을 받는 순위 안에 드는 것. "15등까지"면 15등 안에 들어야 상금.'],
+  bubble:['버블','머니권 바로 앞. 한 명만 더 떨어지면 남은 사람 모두 상금을 받는 시점.'],
+  ft:['파이널 테이블','마지막까지 남은 한 테이블. 상금이 크게 오르는 구간.'],
+  deal:['딜','남은 사람들끼리 합의해서 남은 상금을 나눠 갖는 것.'],
+  tilt:['틸트','감정이 흔들려 평소보다 나쁜 판단을 하는 상태. 큰 판을 잃은 직후에 잘 옵니다.'],
+  open:['오픈 · 3벳','오픈 = 내 앞이 다 폴드했을 때 첫 레이즈. 3벳 = 상대 레이즈에 다시 레이즈.'],
+  pushfold:['푸시/폴드','칩이 적을 때(대략 15BB 이하) 올인(푸시) 아니면 포기(폴드) 둘 중 하나만 하는 운영.'],
+  m:['M값','내 칩 ÷ 한 바퀴 의무 베팅(SB+BB+앤티). 아무것도 안 하고 몇 바퀴 버티는지. 낮을수록 급함.'],
+  pos:['포지션','자리 순서. UTG(가장 먼저 행동) · MP · HJ · CO(버튼 앞) · BTN(버튼, 가장 늦게 행동해 유리) · SB · BB.'],
+  board:['보드','테이블 가운데 깔리는 공용 카드. 플랍(3장) → 턴(1장) → 리버(1장).'],
+  stop:['손절선','오늘 이 금액까지 잃으면 감정과 상관없이 멈추는 선. 대회 전에 정하고, 대회 중에는 올리지 않습니다.'],
+  gtd:['보장 (GTD)','Guaranteed. 참가자가 적어도 주최 측이 약속한 최소 총상금.'],
+  chipleader:['칩리더','현재 칩이 가장 많은 사람.'],
+  roi:['ROI (수익률)','(받은 상금 − 바이인 합계) ÷ 바이인 합계. 대회 실력을 보는 대표 숫자. 경비는 뺀 기준.'],
+};
+const TIP_MAP=[[/바이인/,'buyin'],[/시작 스택/,'stack'],[/리엔트리$|^리엔트리/,'reentry'],[/레이트/,'late'],[/^레벨$|레벨 시간/,'level'],[/^SB$/,'blind'],[/^BB$/,'blind'],[/앤티/,'ante'],[/BB 수/,'bbs'],[/평균 스택/,'avg'],[/머니권/,'itm'],[/버블/,'bubble'],[/파이널 테이블/,'ft'],[/^딜/,'deal'],[/틸트/,'tilt'],[/M값/,'m'],[/내 위치/,'pos'],[/보드/,'board'],[/손절선/,'stop'],[/보장/,'gtd'],[/칩리더/,'chipleader']];
+function tipBtn(k){return TERMS[k]?`<button type="button" class="tq" data-term="${k}" aria-label="${esc(TERMS[k][0])} 설명">?</button>`:''}
+function addTips(){
+  for(const sh of $$('#pages .sheet')){const seen=new Set();
+    for(const el of $$('td.l, th, .legend b',sh)){const t=el.textContent.trim();for(const[re,k]of TIP_MAP){if(re.test(t)&&!seen.has(k)){seen.add(k);el.insertAdjacentHTML('beforeend',tipBtn(k));break}}}
+    const r=$('.rules',sh);if(r&&!seen.has('tilt')){seen.add('tilt')}
+  }
+  const ex=$('#pg-blind .formula');if(ex&&!$('.tq[data-term=m]',ex)){const b=$$('b',ex).find(x=>/M값/.test(x.textContent));if(b)b.insertAdjacentHTML('afterend',tipBtn('m'))}
+}
+const pop=document.createElement('div');pop.className='tpop';pop.setAttribute('role','tooltip');document.body.appendChild(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.tq');if(!b){if(!e.target.closest('.tpop'))pop.classList.remove('on');return}
+  e.preventDefault();e.stopPropagation();const t=TERMS[b.dataset.term];if(!t)return;
+  pop.innerHTML=`<b>${esc(t[0])}</b>${esc(t[1])}`;pop.classList.add('on');
+  const r=b.getBoundingClientRect(),w=Math.min(300,window.innerWidth-16);pop.style.width=w+'px';
+  let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,window.innerWidth-w-8));let y=r.bottom+8;if(y+pop.offsetHeight>window.innerHeight-8)y=r.top-pop.offsetHeight-8;
+  pop.style.left=x+'px';pop.style.top=Math.max(8,y)+'px'},true);
+window.addEventListener('scroll',()=>pop.classList.remove('on'),{passive:true});
+let tipsOn=true;try{tipsOn=localStorage.getItem('apcb.tips')!=='off'}catch(e){}
+function applyTips(){document.body.classList.toggle('no-tips',!tipsOn);$('#bTips').textContent=tipsOn?'용어 설명 끄기 (고수 모드)':'용어 설명 켜기'}
+$('#bTips').onclick=()=>{tipsOn=!tipsOn;try{localStorage.setItem('apcb.tips',tipsOn?'on':'off')}catch(e){}applyTips();$('#menu').open=false;toast(tipsOn?'용어 옆에 ? 표시가 다시 보여요.':'? 표시를 숨겼어요. 더보기에서 다시 켤 수 있어요.')};
+$('#bDict').onclick=()=>{$('#menu').open=false;$('#dictList').innerHTML=Object.values(TERMS).map(t=>`<dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd>`).join('');$('#dDict').classList.add('on')};
+$('#bDone').onclick=()=>{$('#menu').open=false;const d=isDone(S);if(d&&S.f['meta.done']!==true){toast('결과(순위·상금)가 적혀 있어서 끝난 대회로 보관 중이에요.');return}setMan('meta.done',!d,true);recompute();paint();changed(['meta.done']);
+  toast(isDone(S)?'끝난 대회로 기록에 보관했어요.':'다시 "진행 중"으로 돌렸어요.');tick()};
+
+/* ================= 설치형 앱 (PWA) ================= */
+// claude.ai 링크 안에서는 설치가 막혀 있으므로, 일반 웹 주소(https)로 열었을 때만 켠다
+if(!IN_ART){
+  $('#aiHint').hidden=true;
+  if(/^https?:$/.test(location.protocol)){
+    const ml=document.createElement('link');ml.rel='manifest';ml.href='manifest.webmanifest';document.head.appendChild(ml);
+    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
+  let deferred=null;const btn=$('#bInstall');
+  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone())btn.hidden=false});
+  window.addEventListener('appinstalled',()=>{btn.hidden=true;deferred=null;toast('설치했어요. 이제 홈 화면의 A.P 체크북 아이콘으로 여세요.',5000)});
+  btn.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;btn.hidden=true};
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(ios&&!standalone()&&/^https:$/.test(location.protocol)){btn.hidden=false;btn.textContent='홈 화면에 추가';btn.onclick=()=>ask('아이폰에 설치하기','사파리 아래쪽의 공유 버튼(네모에 위쪽 화살표)을 누르고 "홈 화면에 추가"를 고르세요. 그다음부터 홈 화면 아이콘으로 앱처럼 열려요.','알겠어요')}
+}
+
+/* ================= 시작 ================= */
+lsLoad();ensureItem();applyTips();renderAll();status('local');startTick();initRemote();
+}
+</script>
+</body>
+</html>
